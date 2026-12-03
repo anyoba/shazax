@@ -17,18 +17,29 @@ async function syncUser(req, res) {
   const auth = await requireAuthenticatedUser(req);
   const body = await readJsonBody(req);
   const ref = getAdminDb().collection('users').doc(auth.userId);
-  const snapshot = await ref.get();
+  const lastPath = String(body.lastPath || '').trim().slice(0, 300).split('?')[0];
   const payload = {
     id: auth.userId,
     fullName: String(body.fullName || body.name || body.email || 'Student').trim().slice(0, 180),
     email: String(body.email || '').trim().toLowerCase().slice(0, 220),
     profileImageUrl: String(body.profileImageUrl || '').trim().slice(0, 2000),
-    lastPath: String(body.lastPath || '').trim().slice(0, 300),
+    lastPath,
     lastSeenAt: FieldValue.serverTimestamp(),
     updatedAt: FieldValue.serverTimestamp(),
   };
-  if (!snapshot.exists) payload.createdAt = FieldValue.serverTimestamp();
-  await ref.set(payload, { merge: true });
+  await getAdminDb().runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(ref);
+    const previous = snapshot.data() || {};
+    if (!snapshot.exists) payload.createdAt = FieldValue.serverTimestamp();
+    if (lastPath.startsWith('/learn/')) {
+      const history = Array.isArray(previous.academicHistory) ? previous.academicHistory : [];
+      payload.academicHistory = [
+        { path: lastPath, visitedAt: new Date().toISOString() },
+        ...history.filter((entry) => entry.path !== lastPath),
+      ].slice(0, 12);
+    }
+    transaction.set(ref, payload, { merge: true });
+  });
   return sendJson(res, 200, { user: { ...payload, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() } });
 }
 

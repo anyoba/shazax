@@ -31,7 +31,6 @@ const ConcoursProfilePage = lazy(() => import('./pages/concours/ConcoursProfileP
 const ActivationPage = lazy(() => import('./pages/concours/ActivationPage.jsx'));
 const SettingsPage = lazy(() => import('./pages/concours/SettingsPage.jsx'));
 const ConcoursAdminPage = lazy(() => import('./pages/admin/concours/ConcoursAdminPage.jsx'));
-const syncedUsers = new Map();
 
 function LoadingRoute() {
   return (
@@ -48,7 +47,6 @@ function concoursRoute(page) {
     <ProtectedRoute
       element={
         <>
-          <UserSync />
           <ConcoursLayout>
             {page}
           </ConcoursLayout>
@@ -78,6 +76,7 @@ export default function App() {
   return (
     <>
       <AnalyticsTracker />
+      <UserSync />
       <Analytics />
       <Layout>
         <Suspense fallback={<LoadingRoute />}>
@@ -95,8 +94,8 @@ export default function App() {
             <Route path="/concours/concours" element={concoursRoute(<ContestsPage />)} />
             <Route path="/concours/concours/:contestSlug" element={concoursRoute(<ContestsPage />)} />
             <Route path="/concours/training" element={concoursRoute(<TrainingSetupPage />)} />
-            <Route path="/concours/session/:sessionId" element={<ProtectedRoute element={<><UserSync /><QuizSessionPage /></>} />} />
-            <Route path="/concours/:contestSlug/exam/:attemptId" element={<ProtectedRoute element={<><UserSync /><QuizSessionPage /></>} />} />
+            <Route path="/concours/session/:sessionId" element={<ProtectedRoute element={<QuizSessionPage />} />} />
+            <Route path="/concours/:contestSlug/exam/:attemptId" element={<ProtectedRoute element={<QuizSessionPage />} />} />
             <Route path="/concours/results/:sessionId" element={concoursRoute(<QuizResultsPage />)} />
             <Route path="/concours/:contestSlug/results/:attemptId" element={concoursRoute(<QuizResultsPage />)} />
             <Route path="/concours/progress" element={concoursRoute(<ProgressPage />)} />
@@ -131,26 +130,25 @@ function UserSync() {
   useEffect(() => {
     if (!user?.id) return;
 
-    const cacheKey = JSON.stringify({
-      fullName: user.fullName || user.firstName || user.primaryEmailAddress?.emailAddress || '',
-      email: user.primaryEmailAddress?.emailAddress || user.emailAddresses?.[0]?.emailAddress || '',
-      profileImageUrl: user.profileImageUrl || '',
-      path: `${location.pathname}${location.search}`,
-    });
-
-    const previousSync = syncedUsers.get(user.id);
-    if (
-      previousSync?.cacheKey === cacheKey &&
-      Date.now() - previousSync.syncedAt < 60 * 1000
-    ) {
-      return;
-    }
-    syncedUsers.set(user.id, { cacheKey, syncedAt: Date.now() });
-
-    syncCurrentUser(user, getToken).catch((error) => {
-      syncedUsers.delete(user.id);
-      console.error('Unable to sync Clerk user to Firestore', error?.message || error);
-    });
+    let pending = false;
+    const sync = async () => {
+      if (document.visibilityState !== 'visible' || pending) return;
+      pending = true;
+      try {
+        await syncCurrentUser(user, getToken);
+      } catch (error) {
+        console.error('Unable to sync Clerk user to Firestore', error?.message || error);
+      } finally {
+        pending = false;
+      }
+    };
+    sync();
+    const interval = window.setInterval(sync, 30000);
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', sync);
+    };
   }, [getToken, location.pathname, location.search, user]);
 
   return null;
@@ -161,7 +159,6 @@ function LearnRoute() {
 
   return (
     <>
-      <UserSync />
       <ProtectedRoute element={<LearnPage resources={resources} />} />
     </>
   );
@@ -192,7 +189,6 @@ function AdminRoute() {
 
   return (
     <>
-      <UserSync />
       <RoleProtectedRoute
         allowedRoles={[
           USER_ROLES.MODERATOR,

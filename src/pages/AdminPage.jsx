@@ -79,6 +79,13 @@ function isRecentTimestamp(value, windowMs) {
   return ms > 0 && Date.now() - ms <= windowMs;
 }
 
+function academicPathLabel(path) {
+  return String(path || '').replace(/^\/learn\//, '').split('/').map((part) => {
+    try { return decodeURIComponent(part).replace(/-/g, ' '); }
+    catch { return part.replace(/-/g, ' '); }
+  }).join(' › ');
+}
+
 function recordVisit() {
   const visits = readJson(VISITS_KEY, []);
   const nextVisit = {
@@ -714,7 +721,7 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
                   {filteredUsers.map((userItem) => {
                     const isHighlighted = highlightedUserIds.has(userItem.id);
                     const isNew = Boolean(userItem.isNew) || isHighlighted;
-                    const isActiveNow = isRecentTimestamp(userItem.lastActivityAt, 5 * 60 * 1000);
+                    const isActiveNow = isRecentTimestamp(userItem.lastSeenAt, 90 * 1000);
 
                     return (
                     <motion.div
@@ -730,15 +737,13 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="font-medium">{userItem.fullName || userItem.email || 'Student'}</span>
+                          <span className="inline-flex items-center gap-2 text-xs text-white/50" title={isActiveNow ? 'Presence detected in the last 90 seconds' : 'No recent presence detected'}>
+                            <span className={`h-2 w-2 rounded-full ${isActiveNow ? 'bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.95)] motion-safe:animate-pulse' : 'bg-white/25'}`} />
+                            {isActiveNow ? 'Online' : 'Offline'}
+                          </span>
                           {isNew ? (
                             <span className="rounded-full border border-primary/35 bg-primary/20 px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.18em] text-blue-100">
                               New
-                            </span>
-                          ) : null}
-                          {isActiveNow ? (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.16em] text-emerald-200">
-                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_12px_rgba(110,231,183,0.95)]" />
-                              Active
                             </span>
                           ) : null}
                         </div>
@@ -748,6 +753,28 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
                           Last activity {formatTimestamp(userItem.lastActivityAt)}
                           {userItem.lastPath ? <span className="text-white/20"> - {userItem.lastPath}</span> : null}
                         </div>
+                        <details className="mt-3 text-xs text-white/60">
+                          <summary className="cursor-pointer font-semibold text-white/75">Access & academic journey</summary>
+                          <div className="mt-3 space-y-3 rounded-xl border border-white/10 bg-black/15 p-3">
+                            <div><span className="font-semibold text-white/80">Access role:</span> {userItem.role || USER_ROLES.STUDENT} · {userItem.roleStatus || 'active'}</div>
+                            <div><span className="font-semibold text-white/80">Registration:</span> {formatTimestamp(userItem.createdAt)}</div>
+                            <div><span className="font-semibold text-white/80">Last activity:</span> {formatTimestamp(userItem.lastActivityAt)}</div>
+                            <div>
+                              <p className="mb-2 font-semibold text-white/80">Academic pages visited</p>
+                              {userItem.academicHistory?.length ? (
+                                <ol className="space-y-2">
+                                  {userItem.academicHistory.map((entry) => (
+                                    <li key={entry.path} className="break-words">
+                                      <div className="capitalize">{academicPathLabel(entry.path)}</div>
+                                      <div className="mt-0.5 text-white/35">{formatTimestamp(entry.visitedAt)}</div>
+                                    </li>
+                                  ))}
+                                </ol>
+                              ) : <p className="text-white/35">No academic visits recorded yet.</p>}
+                            </div>
+                            <div>{userItem.completedCount || 0} completed attempts · {userItem.averageScore || 0}% average score</div>
+                          </div>
+                        </details>
                       </div>
                       <div className="text-sm text-white/45">
                         <div>{userItem.attemptsCount || 0} attempts</div>

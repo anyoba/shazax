@@ -17,7 +17,25 @@ const clerkAppearance = {
   },
   elements: {
     rootBox: 'mx-auto flex w-full justify-center',
-    card: 'mx-auto w-full max-w-[420px] border-0 bg-transparent p-0 shadow-none',
+    cardBox: {
+      width: '100%',
+      maxWidth: '420px',
+      background: 'transparent',
+      border: 'none',
+      borderRadius: 0,
+      boxShadow: 'none',
+      overflow: 'visible',
+    },
+    card: {
+      width: '100%',
+      maxWidth: '420px',
+      margin: '0 auto',
+      padding: 0,
+      background: 'transparent',
+      border: 'none',
+      borderRadius: 0,
+      boxShadow: 'none',
+    },
     header: 'hidden',
     footer: 'hidden',
     socialButtonsBlockButton:

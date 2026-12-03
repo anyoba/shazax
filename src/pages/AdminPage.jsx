@@ -138,6 +138,7 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
   const [visits, setVisits] = useState(() => readJson(VISITS_KEY, []));
   const [emails, setEmails] = useState([]);
   const [users, setUsers] = useState([]);
+  const [userCounts, setUserCounts] = useState(null);
   const [highlightedUserIds, setHighlightedUserIds] = useState(new Set());
   const [adminStats, setAdminStats] = useState(null);
   const [usersLoading, setUsersLoading] = useState(false);
@@ -206,6 +207,7 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
       try {
         const body = await getAdminUsers(getToken);
         const nextUsers = body.users || [];
+        setUserCounts(body.stats || null);
         const previousIds = knownUserIdsRef.current;
 
         if (previousIds.size > 0) {
@@ -687,12 +689,26 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
 
         {canViewAdminData && activeTab === 'users' ? (
           <div className="space-y-6">
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
               <div>
                 <h2 className="text-xl font-bold">Registered Users</h2>
                 <p className="mt-1 text-sm text-white/40">
                   Latest visitors first. Auto-refresh every {USERS_REFRESH_INTERVAL_MS / 1000}s.
                 </p>
+              </div>
+              <div className="flex shrink-0 items-center justify-center gap-5 self-center rounded-2xl border border-white/10 bg-black/25 px-6 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]" role="status" aria-label="User totals">
+                <div className="text-center">
+                  <div className="font-mono text-2xl font-bold tabular-nums tracking-wider text-white">{userCounts?.totalUsers ?? '—'}</div>
+                  <div className="mt-1 text-[10px] font-semibold uppercase tracking-widest text-white/40">Total users</div>
+                </div>
+                <div className="h-9 w-px bg-white/10" />
+                <div className="text-center">
+                  <div className="flex items-center justify-center gap-2 font-mono text-2xl font-bold tabular-nums tracking-wider text-emerald-300">
+                    <span aria-hidden="true" className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.95)] motion-safe:animate-pulse" />
+                    {userCounts?.onlineUsers ?? '—'}
+                  </div>
+                  <div className="mt-1 text-[10px] font-semibold uppercase tracking-widest text-emerald-300/70">Online now</div>
+                </div>
               </div>
               <div className="grid gap-3 md:grid-cols-[1fr_12rem]">
                 <input

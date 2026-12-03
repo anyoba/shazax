@@ -637,8 +637,15 @@ async function adminUsers(req, res) {
     timeMs(b.lastVisitAt || b.lastActivityAt || b.createdAt) - timeMs(a.lastVisitAt || a.lastActivityAt || a.createdAt) ||
     timeMs(b.createdAt) - timeMs(a.createdAt) ||
     String(a.id).localeCompare(String(b.id)),
-  ).slice(0, int(q(req.query?.limit), 100, 1, 200));
-  return sendJson(res, 200, { users });
+  );
+  const onlineUsers = users.filter((user) => {
+    const seenAt = timeMs(user.lastSeenAt);
+    return seenAt > 0 && nowMs - seenAt <= 90 * 1000;
+  }).length;
+  return sendJson(res, 200, {
+    users: users.slice(0, int(q(req.query?.limit), 100, 1, 200)),
+    stats: { totalUsers: usersSnapshot.size, onlineUsers },
+  });
 }
 
 async function adminUserRole(req, res) {

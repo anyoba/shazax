@@ -691,7 +691,7 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
               <div>
                 <h2 className="text-xl font-bold">Registered Users</h2>
                 <p className="mt-1 text-sm text-white/40">
-                  Auto-refresh every {USERS_REFRESH_INTERVAL_MS / 1000}s. New users stay pinned at the top.
+                  Latest visitors first. Auto-refresh every {USERS_REFRESH_INTERVAL_MS / 1000}s.
                 </p>
               </div>
               <div className="grid gap-3 md:grid-cols-[1fr_12rem]">
@@ -749,6 +749,7 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
                         </div>
                         <div className="text-sm text-white/40">{userItem.email || 'No email yet'}</div>
                         <div className="mt-1 text-xs text-white/25">Joined {formatTimestamp(userItem.createdAt)}</div>
+                        <div className="mt-1 text-xs text-white/50">Last visit {formatTimestamp(userItem.lastVisitAt || userItem.lastActivityAt)}</div>
                         <div className="mt-1 text-xs text-white/30">
                           Last activity {formatTimestamp(userItem.lastActivityAt)}
                           {userItem.lastPath ? <span className="text-white/20"> - {userItem.lastPath}</span> : null}

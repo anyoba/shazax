@@ -27,6 +27,7 @@ async function syncUser(req, res) {
     lastSeenAt: FieldValue.serverTimestamp(),
     updatedAt: FieldValue.serverTimestamp(),
   };
+  if (body.heartbeat !== true) payload.lastVisitAt = FieldValue.serverTimestamp();
   await getAdminDb().runTransaction(async (transaction) => {
     const snapshot = await transaction.get(ref);
     const previous = snapshot.data() || {};

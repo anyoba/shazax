@@ -131,11 +131,11 @@ function UserSync() {
     if (!user?.id) return;
 
     let pending = false;
-    const sync = async () => {
+    const sync = async (heartbeat = false) => {
       if (document.visibilityState !== 'visible' || pending) return;
       pending = true;
       try {
-        await syncCurrentUser(user, getToken);
+        await syncCurrentUser(user, getToken, { heartbeat });
       } catch (error) {
         console.error('Unable to sync Clerk user to Firestore', error?.message || error);
       } finally {
@@ -143,11 +143,14 @@ function UserSync() {
       }
     };
     sync();
-    const interval = window.setInterval(sync, 30000);
-    document.addEventListener('visibilitychange', sync);
+    const interval = window.setInterval(() => sync(true), 20000);
+    const onReturn = () => sync();
+    document.addEventListener('visibilitychange', onReturn);
+    window.addEventListener('focus', onReturn);
     return () => {
       window.clearInterval(interval);
-      document.removeEventListener('visibilitychange', sync);
+      document.removeEventListener('visibilitychange', onReturn);
+      window.removeEventListener('focus', onReturn);
     };
   }, [getToken, location.pathname, location.search, user]);
 

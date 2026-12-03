@@ -599,7 +599,7 @@ async function adminUsers(req, res) {
   await requireRole(req, ADMIN_READ_ROLES);
   const db = getAdminDb();
   const [usersSnapshot, rolesSnapshot, attemptsSnapshot] = await Promise.all([
-    db.collection('users').limit(int(q(req.query?.limit), 100, 1, 200)).get(),
+    db.collection('users').get(),
     db.collection('user_roles').get(),
     db.collection('concours_attempts').get(),
   ]);
@@ -634,10 +634,10 @@ async function adminUsers(req, res) {
       isNew: createdAtMs > 0 && nowMs - createdAtMs <= newUserWindowMs,
     };
   }).sort((a, b) =>
-    Number(b.isNew) - Number(a.isNew) ||
+    timeMs(b.lastVisitAt || b.lastActivityAt || b.createdAt) - timeMs(a.lastVisitAt || a.lastActivityAt || a.createdAt) ||
     timeMs(b.createdAt) - timeMs(a.createdAt) ||
-    timeMs(b.lastActivityAt) - timeMs(a.lastActivityAt),
-  );
+    String(a.id).localeCompare(String(b.id)),
+  ).slice(0, int(q(req.query?.limit), 100, 1, 200));
   return sendJson(res, 200, { users });
 }
 

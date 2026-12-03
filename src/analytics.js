@@ -1,6 +1,7 @@
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from './firebase';
 import { getFirestoreErrorMessage } from './utils/firebaseErrors';
+import { getAnalyticsChoice } from './privacyConsent';
 
 const SESSION_KEY = 'analytics_session_id';
 const LAST_TRACK_KEY = 'analytics_last_track';
@@ -16,7 +17,7 @@ function getSessionId() {
 }
 
 export async function trackPageVisit(pathname) {
-  if (!customAnalyticsEnabled) return false;
+  if (!customAnalyticsEnabled || getAnalyticsChoice() !== 'accepted') return false;
 
   const now = Date.now();
   const lastTrack = window.sessionStorage.getItem(LAST_TRACK_KEY);

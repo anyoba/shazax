@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, CheckCircle, Loader2, Mail, X } from 'lucide-react';
@@ -96,6 +97,7 @@ export default function WaitlistModal({ isOpen, onClose }) {
                       <span className="font-bold text-foreground">Update</span>
                     </p>
                    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+  <p className="text-xs leading-5 text-slate-600">En cliquant sur Notify Me, vous demandez les notifications Shazaxx par e-mail. Vous pouvez retirer cette demande via le contact indiqué. <Link to="/privacy" onClick={handleClose} className="underline">Confidentialité et destinataires</Link>.</p>
   <div className="relative">
     <Mail
       size={16}

@@ -14,6 +14,8 @@ import PrivacyPage from './pages/PrivacyPage';
 import TermsPage from './pages/TermsPage';
 import Layout from './components/Layout';
 import SiteFooter from './components/SiteFooter';
+import PrivacyChoices from './components/PrivacyChoices';
+import { useAnalyticsChoice } from './privacyConsent';
 import ProtectedRoute from './components/ProtectedRoute';
 import RoleProtectedRoute from './components/RoleProtectedRoute';
 import { USER_ROLES } from './constants/roles';
@@ -59,6 +61,7 @@ function concoursRoute(page) {
 
 function AnalyticsTracker() {
   const location = useLocation();
+  const choice = useAnalyticsChoice();
 
   useEffect(() => {
     if (location.pathname.startsWith('/concours') || location.pathname.startsWith('/admin/concours')) {
@@ -68,17 +71,19 @@ function AnalyticsTracker() {
     trackPageVisit(`${location.pathname}${location.search}`).catch((error) => {
       console.error('Failed to track analytics visit', error);
     });
-  }, [location.pathname, location.search]);
+  }, [location.pathname, location.search, choice]);
 
   return null;
 }
 
 export default function App() {
+  const choice = useAnalyticsChoice();
   return (
     <>
       <AnalyticsTracker />
       <UserSync />
-      <Analytics />
+      {choice === 'accepted' && <Analytics />}
+      <PrivacyChoices />
       <Layout>
         <Suspense fallback={<LoadingRoute />}>
           <Routes>

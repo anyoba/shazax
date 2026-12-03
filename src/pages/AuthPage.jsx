@@ -185,6 +185,9 @@ export default function AuthPage() {
                 </div>
 
                 <div className="mx-auto w-full max-w-[420px]">
+                  <p className="mb-4 text-center text-xs leading-5 text-white/80">
+                    Accès actuellement gratuit. Consultez les <Link to="/terms" className="underline">conditions d’utilisation</Link> et la <Link to="/privacy" className="underline">politique de confidentialité</Link> avant de créer votre compte.
+                  </p>
                   {isSignUp ? (
                     <SignUp
                       routing="hash"

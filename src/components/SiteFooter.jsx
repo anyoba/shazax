@@ -59,7 +59,7 @@ export default function SiteFooter({ onOpenWaitlist }) {
           </div>
 
           <div className="mt-8 grid items-center gap-3 border-t border-white/10 pt-6 text-center text-xs font-semibold text-white/38 md:grid-cols-3">
-            <span className="md:justify-self-start">&copy; 2026 Shazaxx Inc. All rights reserved.</span>
+            <span className="md:justify-self-start">&copy; 2026 Shazaxx. All rights reserved.</span>
             <span className="md:justify-self-center">
               Made with <span className="text-white/70">{'\u2764\uFE0F'}</span> by{' '}
               <motion.a

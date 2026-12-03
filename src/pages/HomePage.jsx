@@ -16,10 +16,10 @@ import {
   Book,
   BrainCircuit,
   CheckCircle,
+  FileText,
   Heart,
   Loader2,
   Mail,
-  Play,
   Star,
   X,
   Zap,
@@ -781,12 +781,12 @@ function InteractiveDemo() {
 
 const focusFeatures = [
   {
-    icon: Play,
+    icon: FileText,
     title: 'Courses',
-    desc: 'Short visual lessons that turn dense concepts into clear study moves.',
+    desc: 'Course PDF files that make key concepts clear and easy to review.',
     backLabel: 'LEARN',
-    backText: 'From first idea to confident understanding.',
-    backItems: ['Visual courses', 'Fast explanations', 'Module roadmap'],
+    backText: 'Your course materials, ready to read and revise.',
+    backItems: ['Course PDFs', 'Clear explanations', 'Module roadmap'],
   },
   {
     icon: BrainCircuit,
@@ -1460,7 +1460,7 @@ export default function HomePage() {
           </div>
 
           <div className="mt-8 grid items-center gap-3 border-t border-white/10 pt-6 text-center text-xs font-semibold text-white/38 md:grid-cols-3">
-            <span className="md:justify-self-start">&copy; 2025 Shazaxx Inc. All rights reserved.</span>
+            <span className="md:justify-self-start">&copy; 2026 Shazaxx Inc. All rights reserved.</span>
             <span className="md:justify-self-center">
               Made with <span className="text-white/70">{'\u2764\uFE0F'}</span> by{' '}
               <motion.a

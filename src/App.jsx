@@ -13,6 +13,7 @@ import LearnPage from './pages/LearnPage';
 import PrivacyPage from './pages/PrivacyPage';
 import TermsPage from './pages/TermsPage';
 import Layout from './components/Layout';
+import SiteFooter from './components/SiteFooter';
 import ProtectedRoute from './components/ProtectedRoute';
 import RoleProtectedRoute from './components/RoleProtectedRoute';
 import { USER_ROLES } from './constants/roles';
@@ -163,6 +164,7 @@ function LearnRoute() {
   return (
     <>
       <ProtectedRoute element={<LearnPage resources={resources} />} />
+      <SiteFooter />
     </>
   );
 }

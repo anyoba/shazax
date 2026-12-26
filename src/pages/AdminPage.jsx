@@ -1,6 +1,7 @@
+import { getAuthHeaders, parseApiResponse } from '../services/apiClient.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { collection, limit, onSnapshot, query, orderBy } from 'firebase/firestore';
+
 import { useAuth, useClerk } from '@clerk/clerk-react';
 
 import {
@@ -19,7 +20,7 @@ import {
   Globe,
   Layers,
 } from 'lucide-react';
-import { db } from '../firebase';
+
 import { submitFormspreeContact } from '../formspree';
 import AcademicStructureManager from '../components/admin/academic/AcademicStructureManager.jsx';
 import InstitutionsManager from '../components/admin/academic/InstitutionsManager.jsx';
@@ -48,8 +49,8 @@ const CATEGORIES = [
 
 const VISITS_KEY = 'admin_dashboard_visits';
 const FORMSPREE_ID = 'mjgjpnbb'; // Replace with your Formspree ID
-const ADMIN_LIST_LIMIT = 100;
-const ANALYTICS_LIST_LIMIT = 50;
+
+
 const USERS_REFRESH_INTERVAL_MS = 8000;
 
 function readJson(key, fallback) {
@@ -108,7 +109,6 @@ function getStats(visits, resources, emails) {
     pageViews: visits.length,
     todayViews: visits.filter((visit) => visit.ts >= todayStart.getTime()).length,
     resourceCount: resources.length,
-    emailCount: emails.length,
   };
 }
 
@@ -164,6 +164,8 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
     correctionTitle: '',
     correctionUrl: '',
   });
+  const canViewPrivateFeeds = role === USER_ROLES.OWNER;
+  const [waitlistCount, setWaitlistCount] = useState(null);
   const canViewAdminData = [USER_ROLES.ADMIN, USER_ROLES.OWNER].includes(role);
   const canManageResources = [USER_ROLES.EDITOR, USER_ROLES.ADMIN, USER_ROLES.OWNER].includes(role);
   const canAccessInstitutions = [
@@ -178,8 +180,10 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
     if (canViewAdminData) {
       nextTabs.push(
         ['analytics', 'Dashboard', Activity],
-        ['analytics-live', 'Live Analytics', Globe],
-        ['emails', 'Emails & Contact', Mail],
+        ...(canViewPrivateFeeds ? [
+          ['analytics-live', 'Live Analytics', Globe],
+          ['emails', 'Emails & Contact', Mail],
+        ] : []),
         ['users', 'Users', Users],
       );
     }
@@ -194,7 +198,7 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
     }
 
     return nextTabs;
-  }, [canAccessInstitutions, canManageResources, canViewAdminData]);
+  }, [canAccessInstitutions, canManageResources, canViewAdminData, canViewPrivateFeeds]);
   const { resources, refetch: refetchResources } = useResources({
     enabled: canManageResources && activeTab === 'resources',
     includeArchived: true,
@@ -257,7 +261,22 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
   }
 
   useEffect(() => {
-    if (!canViewAdminData) {
+    setWaitlistCount(null);
+    if (!canViewPrivateFeeds || activeTab !== 'analytics') return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    async function loadCount() {
+      const headers = await getAuthHeaders(getToken);
+      const response = await fetch('/api/users?action=waitlistCount', { headers, signal, cache: 'no-store' });
+      const body = await parseApiResponse(response);
+      if (!signal.aborted) setWaitlistCount(body.count);
+    }
+    loadCount().catch(() => { if (!signal.aborted) setWaitlistCount(null); });
+    return () => controller.abort();
+  }, [activeTab, canViewPrivateFeeds, getToken]);
+
+  useEffect(() => {
+    if (!canViewPrivateFeeds) {
       setEmails([]);
       setNewEmailCount(0);
       lastEmailCountRef.current = 0;
@@ -266,58 +285,24 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
 
     if (activeTab !== 'emails') return undefined;
 
-    const waitlistQuery = query(
-      collection(db, 'waitlist'),
-      orderBy('createdAt', 'desc'),
-      limit(ADMIN_LIST_LIMIT),
-    );
-    const unsubscribe = onSnapshot(
-      waitlistQuery,
-      (snapshot) => {
-        const newEmails = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
-        setEmails(newEmails);
-        
-        if (lastEmailCountRef.current !== 0 && newEmails.length > lastEmailCountRef.current) {
-          setNewEmailCount(newEmails.length - lastEmailCountRef.current);
-          window.setTimeout(() => setNewEmailCount(0), 5000);
-        }
-        lastEmailCountRef.current = newEmails.length;
-      },
-      (error) => {
-        setEmails([]);
-        handleFirestoreError(error);
-      },
-    );
-
-    return () => unsubscribe();
-  }, [activeTab, canViewAdminData]);
+    return watchFeed('waitlist', getToken, newEmails => {
+      setEmails(newEmails);
+      if (lastEmailCountRef.current && newEmails.length > lastEmailCountRef.current) {
+        setNewEmailCount(newEmails.length - lastEmailCountRef.current);
+        window.setTimeout(() => setNewEmailCount(0), 5000);
+      }
+      lastEmailCountRef.current = newEmails.length;
+    }, error => { setEmails([]); handleFirestoreError(error); });
+  }, [activeTab, canViewPrivateFeeds, getToken]);
 
   useEffect(() => {
-    if (!canViewAdminData) {
-      setFirebaseAnalytics([]);
-      return undefined;
-    }
-
+    if (!canViewPrivateFeeds) { setFirebaseAnalytics([]); return undefined; }
     if (activeTab !== 'analytics-live') return undefined;
-
-    const q = query(
-      collection(db, 'analytics_visits'),
-      orderBy('createdAt', 'desc'),
-      limit(ANALYTICS_LIST_LIMIT),
-    );
-    const unsubscribe = onSnapshot(
-      q,
-      (snapshot) => {
-        setFirebaseAnalytics(snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })));
-      },
-      (error) => {
-        setFirebaseAnalytics([]);
-        handleFirestoreError(error);
-      },
-    );
-
-    return () => unsubscribe();
-  }, [activeTab, canViewAdminData]);
+    return watchFeed('visits', getToken, setFirebaseAnalytics, error => {
+      setFirebaseAnalytics([]);
+      handleFirestoreError(error);
+    });
+  }, [activeTab, canViewPrivateFeeds, getToken]);
 
   useEffect(() => {
     if (!canViewAdminData) {
@@ -541,14 +526,14 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
                   <StatCard icon={<Eye size={18} />} label="Total attempts" value={adminStats?.totalAttempts ?? 0} />
                   <StatCard icon={<CheckCircle size={18} />} label="Average score" value={(adminStats?.averageScore ?? 0) + '%'} />
                   <StatCard icon={<Users size={18} />} label="Total users" value={adminStats?.totalUsers ?? 0} />
-                  <StatCard icon={<Mail size={18} />} label="Waitlist Emails" value={stats.emailCount} />
+                  {canViewPrivateFeeds && <StatCard icon={<Mail size={18} />} label="Waitlist Emails" value={waitlistCount ?? "—"} />}
                 </div>
               </section>
             </div>
           </div>
         ) : null}
 
-        {canViewAdminData && activeTab === 'analytics-live' ? (
+        {canViewPrivateFeeds && activeTab === 'analytics-live' ? (
           <div className="space-y-6">
             <h2 className="text-xl font-bold">Real-time Visitor Analytics</h2>
             <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/5">
@@ -586,7 +571,7 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
           </div>
         ) : null}
 
-        {canViewAdminData && activeTab === 'emails' ? (
+        {canViewPrivateFeeds && activeTab === 'emails' ? (
           <div className="space-y-6">
             <h2 className="text-xl font-bold">Emails & Contact Management</h2>
             
@@ -955,4 +940,25 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
         ) : null}
     </AdminShell>
   );
+}
+
+function watchFeed(action, getToken, success, failure) {
+  const controller = new AbortController();
+  const { signal } = controller;
+  let timer;
+  async function poll() {
+    try {
+      if (document.hidden) return;
+      const headers = await getAuthHeaders(getToken);
+      const response = await fetch('/api/users?action=' + action, { headers, signal, cache: 'no-store' });
+      const body = await parseApiResponse(response);
+      if (!signal.aborted) success(body.rows);
+    } catch (error) {
+      if (!signal.aborted) failure(error);
+    } finally {
+      if (!signal.aborted) timer = window.setTimeout(poll, action === 'visits' ? 60000 : 180000);
+    }
+  }
+  poll();
+  return () => { controller.abort(); window.clearTimeout(timer); };
 }

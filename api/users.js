@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { USER_ROLES, USER_ROLE_STATUS, USER_ROLE_VALUES } from '../server/_lib/serverConstants.js';
-import { HttpError, requireAuthenticatedUser, sendError, sendJson } from '../server/_lib/auth.js';
+import { HttpError, requireRole, requireAuthenticatedUser, sendError, sendJson } from '../server/_lib/auth.js';
 import { FieldValue, getAdminDb } from '../server/_lib/firebaseAdmin.js';
 import { readJsonBody, setMethodHeader } from '../server/_lib/request.js';
 
@@ -56,11 +56,34 @@ async function currentRole(req, res) {
   return sendJson(res, 200, { role, status });
 }
 
+async function privateFeed(req, res, action) {
+  res.setHeader('Cache-Control', 'private, no-store');
+  await requireRole(req, [USER_ROLES.OWNER]);
+  if (action === 'waitlistCount') {
+    const total = await getAdminDb().collection('waitlist').count().get();
+    return sendJson(res, 200, { count: total.data().count });
+  }
+  const emails = action === 'waitlist';
+  const fields = emails ? ['email'] : ['pathname','sessionId','referrer','userAgent','language','screenWidth','screenHeight'];
+  const snapshot = await getAdminDb().collection(emails ? 'waitlist' : 'analytics_visits')
+    .orderBy('createdAt', 'desc').limit(emails ? 100 : 50).get();
+  const rows = snapshot.docs.map(doc => {
+    const data = doc.data();
+    const row = { id: doc.id, createdAt: data.createdAt?.toMillis?.() ?? null };
+    for (const field of fields) {
+      if (['string','number'].includes(typeof data[field])) row[field] = data[field];
+    }
+    return row;
+  });
+  return sendJson(res, 200, { rows });
+}
+
 export default async function handler(req, res) {
   setMethodHeader(res, ['GET', 'POST']);
   const requestId = getRequestId(req);
   const action = String(q(req.query?.action) || 'sync');
   try {
+    if (req.method === 'GET' && ['waitlist','visits','waitlistCount'].includes(action)) return await privateFeed(req, res, action);
     if (req.method === 'GET' && action === 'role') return await currentRole(req, res);
     if (req.method === 'POST' && action === 'sync') return await syncUser(req, res);
     throw new HttpError(405, 'Method or action not allowed.', 'METHOD_NOT_ALLOWED');

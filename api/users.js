@@ -58,7 +58,11 @@ async function currentRole(req, res) {
 
 async function privateFeed(req, res, action) {
   res.setHeader('Cache-Control', 'private, no-store');
-  await requireRole(req, [USER_ROLES.OWNER, USER_ROLES.ADMIN]);
+  await requireRole(req, [USER_ROLES.OWNER]);
+  if (action === 'waitlistCount') {
+    const total = await getAdminDb().collection('waitlist').count().get();
+    return sendJson(res, 200, { count: total.data().count });
+  }
   const emails = action === 'waitlist';
   const fields = emails ? ['email'] : ['pathname','sessionId','referrer','userAgent','language','screenWidth','screenHeight'];
   const snapshot = await getAdminDb().collection(emails ? 'waitlist' : 'analytics_visits')
@@ -79,7 +83,7 @@ export default async function handler(req, res) {
   const requestId = getRequestId(req);
   const action = String(q(req.query?.action) || 'sync');
   try {
-    if (req.method === 'GET' && ['waitlist','visits'].includes(action)) return await privateFeed(req, res, action);
+    if (req.method === 'GET' && ['waitlist','visits','waitlistCount'].includes(action)) return await privateFeed(req, res, action);
     if (req.method === 'GET' && action === 'role') return await currentRole(req, res);
     if (req.method === 'POST' && action === 'sync') return await syncUser(req, res);
     throw new HttpError(405, 'Method or action not allowed.', 'METHOD_NOT_ALLOWED');

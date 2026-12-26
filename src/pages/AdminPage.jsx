@@ -109,7 +109,6 @@ function getStats(visits, resources, emails) {
     pageViews: visits.length,
     todayViews: visits.filter((visit) => visit.ts >= todayStart.getTime()).length,
     resourceCount: resources.length,
-    emailCount: emails.length,
   };
 }
 
@@ -165,6 +164,8 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
     correctionTitle: '',
     correctionUrl: '',
   });
+  const canViewPrivateFeeds = role === USER_ROLES.OWNER;
+  const [waitlistCount, setWaitlistCount] = useState(null);
   const canViewAdminData = [USER_ROLES.ADMIN, USER_ROLES.OWNER].includes(role);
   const canManageResources = [USER_ROLES.EDITOR, USER_ROLES.ADMIN, USER_ROLES.OWNER].includes(role);
   const canAccessInstitutions = [
@@ -179,8 +180,10 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
     if (canViewAdminData) {
       nextTabs.push(
         ['analytics', 'Dashboard', Activity],
-        ['analytics-live', 'Live Analytics', Globe],
-        ['emails', 'Emails & Contact', Mail],
+        ...(canViewPrivateFeeds ? [
+          ['analytics-live', 'Live Analytics', Globe],
+          ['emails', 'Emails & Contact', Mail],
+        ] : []),
         ['users', 'Users', Users],
       );
     }
@@ -195,7 +198,7 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
     }
 
     return nextTabs;
-  }, [canAccessInstitutions, canManageResources, canViewAdminData]);
+  }, [canAccessInstitutions, canManageResources, canViewAdminData, canViewPrivateFeeds]);
   const { resources, refetch: refetchResources } = useResources({
     enabled: canManageResources && activeTab === 'resources',
     includeArchived: true,
@@ -258,7 +261,22 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
   }
 
   useEffect(() => {
-    if (!canViewAdminData) {
+    setWaitlistCount(null);
+    if (!canViewPrivateFeeds || activeTab !== 'analytics') return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    async function loadCount() {
+      const headers = await getAuthHeaders(getToken);
+      const response = await fetch('/api/users?action=waitlistCount', { headers, signal, cache: 'no-store' });
+      const body = await parseApiResponse(response);
+      if (!signal.aborted) setWaitlistCount(body.count);
+    }
+    loadCount().catch(() => { if (!signal.aborted) setWaitlistCount(null); });
+    return () => controller.abort();
+  }, [activeTab, canViewPrivateFeeds, getToken]);
+
+  useEffect(() => {
+    if (!canViewPrivateFeeds) {
       setEmails([]);
       setNewEmailCount(0);
       lastEmailCountRef.current = 0;
@@ -275,16 +293,16 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
       }
       lastEmailCountRef.current = newEmails.length;
     }, error => { setEmails([]); handleFirestoreError(error); });
-  }, [activeTab, canViewAdminData, getToken]);
+  }, [activeTab, canViewPrivateFeeds, getToken]);
 
   useEffect(() => {
-    if (!canViewAdminData) { setFirebaseAnalytics([]); return undefined; }
+    if (!canViewPrivateFeeds) { setFirebaseAnalytics([]); return undefined; }
     if (activeTab !== 'analytics-live') return undefined;
     return watchFeed('visits', getToken, setFirebaseAnalytics, error => {
       setFirebaseAnalytics([]);
       handleFirestoreError(error);
     });
-  }, [activeTab, canViewAdminData, getToken]);
+  }, [activeTab, canViewPrivateFeeds, getToken]);
 
   useEffect(() => {
     if (!canViewAdminData) {
@@ -508,14 +526,14 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
                   <StatCard icon={<Eye size={18} />} label="Total attempts" value={adminStats?.totalAttempts ?? 0} />
                   <StatCard icon={<CheckCircle size={18} />} label="Average score" value={(adminStats?.averageScore ?? 0) + '%'} />
                   <StatCard icon={<Users size={18} />} label="Total users" value={adminStats?.totalUsers ?? 0} />
-                  <StatCard icon={<Mail size={18} />} label="Waitlist Emails" value={stats.emailCount} />
+                  {canViewPrivateFeeds && <StatCard icon={<Mail size={18} />} label="Waitlist Emails" value={waitlistCount ?? "—"} />}
                 </div>
               </section>
             </div>
           </div>
         ) : null}
 
-        {canViewAdminData && activeTab === 'analytics-live' ? (
+        {canViewPrivateFeeds && activeTab === 'analytics-live' ? (
           <div className="space-y-6">
             <h2 className="text-xl font-bold">Real-time Visitor Analytics</h2>
             <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/5">
@@ -553,7 +571,7 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
           </div>
         ) : null}
 
-        {canViewAdminData && activeTab === 'emails' ? (
+        {canViewPrivateFeeds && activeTab === 'emails' ? (
           <div className="space-y-6">
             <h2 className="text-xl font-bold">Emails & Contact Management</h2>
             

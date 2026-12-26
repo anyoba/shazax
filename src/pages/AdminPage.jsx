@@ -1,6 +1,7 @@
+import { getAuthHeaders, parseApiResponse } from '../services/apiClient.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { collection, limit, onSnapshot, query, orderBy } from 'firebase/firestore';
+
 import { useAuth, useClerk } from '@clerk/clerk-react';
 
 import {
@@ -19,7 +20,7 @@ import {
   Globe,
   Layers,
 } from 'lucide-react';
-import { db } from '../firebase';
+
 import { submitFormspreeContact } from '../formspree';
 import AcademicStructureManager from '../components/admin/academic/AcademicStructureManager.jsx';
 import InstitutionsManager from '../components/admin/academic/InstitutionsManager.jsx';
@@ -48,8 +49,8 @@ const CATEGORIES = [
 
 const VISITS_KEY = 'admin_dashboard_visits';
 const FORMSPREE_ID = 'mjgjpnbb'; // Replace with your Formspree ID
-const ADMIN_LIST_LIMIT = 100;
-const ANALYTICS_LIST_LIMIT = 50;
+
+
 const USERS_REFRESH_INTERVAL_MS = 8000;
 
 function readJson(key, fallback) {
@@ -266,58 +267,24 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
 
     if (activeTab !== 'emails') return undefined;
 
-    const waitlistQuery = query(
-      collection(db, 'waitlist'),
-      orderBy('createdAt', 'desc'),
-      limit(ADMIN_LIST_LIMIT),
-    );
-    const unsubscribe = onSnapshot(
-      waitlistQuery,
-      (snapshot) => {
-        const newEmails = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
-        setEmails(newEmails);
-        
-        if (lastEmailCountRef.current !== 0 && newEmails.length > lastEmailCountRef.current) {
-          setNewEmailCount(newEmails.length - lastEmailCountRef.current);
-          window.setTimeout(() => setNewEmailCount(0), 5000);
-        }
-        lastEmailCountRef.current = newEmails.length;
-      },
-      (error) => {
-        setEmails([]);
-        handleFirestoreError(error);
-      },
-    );
-
-    return () => unsubscribe();
-  }, [activeTab, canViewAdminData]);
+    return watchFeed('waitlist', getToken, newEmails => {
+      setEmails(newEmails);
+      if (lastEmailCountRef.current && newEmails.length > lastEmailCountRef.current) {
+        setNewEmailCount(newEmails.length - lastEmailCountRef.current);
+        window.setTimeout(() => setNewEmailCount(0), 5000);
+      }
+      lastEmailCountRef.current = newEmails.length;
+    }, error => { setEmails([]); handleFirestoreError(error); });
+  }, [activeTab, canViewAdminData, getToken]);
 
   useEffect(() => {
-    if (!canViewAdminData) {
-      setFirebaseAnalytics([]);
-      return undefined;
-    }
-
+    if (!canViewAdminData) { setFirebaseAnalytics([]); return undefined; }
     if (activeTab !== 'analytics-live') return undefined;
-
-    const q = query(
-      collection(db, 'analytics_visits'),
-      orderBy('createdAt', 'desc'),
-      limit(ANALYTICS_LIST_LIMIT),
-    );
-    const unsubscribe = onSnapshot(
-      q,
-      (snapshot) => {
-        setFirebaseAnalytics(snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })));
-      },
-      (error) => {
-        setFirebaseAnalytics([]);
-        handleFirestoreError(error);
-      },
-    );
-
-    return () => unsubscribe();
-  }, [activeTab, canViewAdminData]);
+    return watchFeed('visits', getToken, setFirebaseAnalytics, error => {
+      setFirebaseAnalytics([]);
+      handleFirestoreError(error);
+    });
+  }, [activeTab, canViewAdminData, getToken]);
 
   useEffect(() => {
     if (!canViewAdminData) {
@@ -955,4 +922,25 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
         ) : null}
     </AdminShell>
   );
+}
+
+function watchFeed(action, getToken, success, failure) {
+  const controller = new AbortController();
+  const { signal } = controller;
+  let timer;
+  async function poll() {
+    try {
+      if (document.hidden) return;
+      const headers = await getAuthHeaders(getToken);
+      const response = await fetch('/api/users?action=' + action, { headers, signal, cache: 'no-store' });
+      const body = await parseApiResponse(response);
+      if (!signal.aborted) success(body.rows);
+    } catch (error) {
+      if (!signal.aborted) failure(error);
+    } finally {
+      if (!signal.aborted) timer = window.setTimeout(poll, action === 'visits' ? 60000 : 180000);
+    }
+  }
+  poll();
+  return () => { controller.abort(); window.clearTimeout(timer); };
 }

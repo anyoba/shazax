@@ -1,57 +1,32 @@
 rules_version = '2';
-
 service cloud.firestore {
-  match /databases/{database}/documents {
-    match /institutions/{institutionId} {
-      allow read: if resource.data.status == 'published' && resource.data.isDeleted == false;
-      allow create, update, delete: if false;
-    }
-
-    match /resources/{resourceId} {
-      allow read: if true;
-      allow create, update, delete: if false;
-    }
-
-    match /user_roles/{userId} {
-      allow read, write: if false;
-    }
-
-    match /users/{userId} {
-      allow read, write: if false;
-    }
-
-    match /concours/{concoursId} {
-      allow read, write: if false;
-    }
-
-    match /concours_questions/{questionId} {
-      allow read, write: if false;
-    }
-
-    match /concours_attempts/{attemptId} {
-      allow read, write: if false;
-    }
-
-    match /concours_attempt_answers/{answerId} {
-      allow read, write: if false;
-    }
-
-    match /concours_user_progress/{progressId} {
-      allow read, write: if false;
-    }
-
-    match /waitlist/{entryId} {
-      // TODO(security): migrate waitlist reads/admin operations to secured server APIs, then close this rule.
-      allow read, write: if true;
-    }
-
-    match /analytics_visits/{visitId} {
-      // TODO(security): migrate analytics writes/admin reads to secured server APIs, then close this rule.
-      allow read, write: if true;
-    }
-
-    match /{document=**} {
-      allow read, write: if false;
-    }
+ match /databases/{database}/documents {
+  function textWithin(value, length) {
+   return value is string && value.size() <= length;
   }
+  match /resources/{id} {
+   allow list: if request.query.limit != null && request.query.limit <= 200;
+   allow get: if true;
+  }
+  match /waitlist/{id} {
+   allow create: if id.matches('[a-zA-Z0-9]{20}')
+    && request.resource.data.keys().hasOnly(['email','createdAt'])
+    && request.resource.data.createdAt == request.time
+    && textWithin(request.resource.data.email,254)
+    && request.resource.data.email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$');
+  }
+  match /analytics_visits/{id} {
+   function valid(d) {
+    return d.keys().hasOnly(['pathname','sessionId','referrer','userAgent','language','screenWidth','screenHeight','createdAt'])
+     && d.createdAt == request.time
+     && textWithin(d.pathname,2048) && d.pathname.matches('/.*')
+     && textWithin(d.sessionId,256) && d.sessionId.size() > 0
+     && textWithin(d.referrer,4096) && textWithin(d.userAgent,2048)
+     && textWithin(d.language,64) && d.screenWidth is int && d.screenHeight is int
+     && d.screenWidth >= 0 && d.screenHeight >= 0 && d.screenWidth <= 65535 && d.screenHeight <= 65535;
+   }
+   allow create: if id.matches('[a-zA-Z0-9]{20}') && valid(request.resource.data);
+  }
+  match /{path=**} { allow read, write: if false; }
+ }
 }

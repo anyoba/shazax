@@ -11,3 +11,10 @@ pnpm-debug.log*
 migration-reports/
 
 .vercel
+
+# Local configuration and HTTP diagnostic captures
+/.env.local
+/*_body.txt
+/*_body.html
+/*_body.js
+/*_headers.txt

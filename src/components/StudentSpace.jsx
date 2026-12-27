@@ -1,54 +1,41 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { useStudySync } from '../hooks/useStudySync';
+import { createContext, useContext, useState } from 'react';
 import { useUser } from '@clerk/clerk-react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Bookmark, BookOpen } from 'lucide-react';
 import { isResourceLinkedToModule } from '../utils/learnCompatibility';
-import { readStudy, resolveStudy, storageKey, updateStudy } from '../utils/studentSpace.mjs';
+import { resolveStudy, storageKey } from '../utils/studentSpace.mjs';
 
 const Study = createContext(null);
 
 export function StudentSpace({ children }) {
   const { user } = useUser();
   const account = storageKey(user?.id);
-  return <AccountSpace key={account} account={account}>{children}</AccountSpace>;
+  return <AccountSpace key={account} account={account} userId={user?.id}>{children}</AccountSpace>;
 }
 
-function load(account) {
-  try {
-    return readStudy(account && window.localStorage.getItem(account));
-  } catch {
-    return readStudy(null);
-  }
-}
-
-function AccountSpace({ account, children }) {
-  const [state, setState] = useState(() => load(account));
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    const refresh = event => {
-      if (!event.key || event.key === account) setState(load(account));
-    };
-    window.addEventListener('storage', refresh);
-    return () => window.removeEventListener('storage', refresh);
-  }, [account]);
-
-  const dispatch = useCallback(action => {
-    if (!account) return;
-    const previous = load(account);
-    const next = updateStudy(previous, action);
-    if (previous === next) return;
-    try {
-      window.localStorage.setItem(account, JSON.stringify(next));
-      setState(next);
-      setFailed(false);
-    } catch {
-      setFailed(true);
-    }
-  }, [account]);
-
+function AccountSpace({ account, userId, children }) {
+  const sync = useStudySync(account, userId);
+  const { status, refresh, legacy, importProgress, state } = sync;
   return (
-    <Study.Provider value={{ state, dispatch }}>
-      {failed && <p role="alert" className="mb-4 text-amber-900">Enregistrement impossible. Vérifie le stockage de ton navigateur.</p>}
+    <Study.Provider value={sync}>
+      <div className="mb-4 flex flex-wrap items-center justify-end gap-x-3 text-xs text-slate-600">
+        <span role="status">
+          {status === 'storage' ? 'Enregistrement impossible sur ce navigateur.'
+            : status === 'offline' ? 'Synchronisation indisponible. Nouvel essai automatique.'
+            : status === 'loading' || state.pending.length ? 'Synchronisation…'
+            : 'Progression et favoris synchronisés'}
+        </span>
+        <button type="button" onClick={refresh} disabled={status === 'loading'}
+          className="min-h-9 font-bold text-blue-700 disabled:opacity-60">Actualiser</button>
+      </div>
+      {legacy.length > 0 && (
+        <details className="mb-5 rounded-2xl border border-blue-100 bg-blue-50 p-4 text-sm">
+          <summary className="cursor-pointer font-bold">Ancienne progression sur ce navigateur ({legacy.length})</summary>
+          <p className="my-2">Ces éléments ne sont liés à aucun compte. Importe-les uniquement s’ils sont tous à toi. Ils seront ajoutés à ton compte et retirés du stockage partagé.</p>
+          <button type="button" className="min-h-11 font-bold text-blue-800" onClick={importProgress}>Importer ma progression</button>
+        </details>
+      )}
       {children}
     </Study.Provider>
   );
@@ -141,7 +128,7 @@ export function StudyDashboard({ catalog, resources }) {
           )}
         </div>
       </div>
-      <p className="mt-2 text-xs text-slate-600">Favoris et dernière activité enregistrés sur ce navigateur pour ton compte.</p>
+      <p className="mt-2 text-xs text-slate-600">La dernière activité reste sur ce navigateur.</p>
     </section>
   );
 }

@@ -69,7 +69,7 @@ export default function AuthPage() {
   return (
     <main className="relative min-h-screen overflow-hidden bg-black px-4 py-5 text-white sm:px-6 sm:py-8">
       <img
-        src="/goodimg.png"
+        src="/study.webp"
         alt=""
         aria-hidden="true"
         className="absolute inset-0 h-full w-full object-cover"
@@ -109,7 +109,7 @@ export default function AuthPage() {
                 >
                   <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-transparent shadow-lg shadow-black/25">
                     <img
-                      src="/he.png"
+                      src="/shyrmex-mark.webp"
                       alt=""
                       aria-hidden="true"
                       className="h-full w-full object-contain mix-blend-screen"

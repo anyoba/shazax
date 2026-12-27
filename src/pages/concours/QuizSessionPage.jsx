@@ -143,7 +143,7 @@ export default function QuizSessionPage() {
   }
 
   return (
-    <main className="min-h-screen overflow-hidden bg-cover bg-center bg-fixed text-white" style={{ backgroundImage: "linear-gradient(180deg, rgba(18, 12, 34, 0.62), rgba(28, 18, 46, 0.42)), url('/background-sh.png')" }}>
+    <main className="min-h-screen overflow-hidden bg-cover bg-center bg-fixed text-white" style={{ backgroundImage: "linear-gradient(180deg, rgba(18, 12, 34, 0.62), rgba(28, 18, 46, 0.42)), url('/quiz.webp')" }}>
       <Toast message={toast} />
       <button type="button" onClick={() => navigate('/concours')} className="fixed left-4 top-4 z-40 inline-flex h-11 w-11 items-center justify-center rounded-full bg-black/35 text-white shadow-lg backdrop-blur" aria-label="Quitter"><X size={22} /></button>
       <button type="button" onClick={() => setQuestionMenuOpen((value) => !value)} className="fixed right-4 top-4 z-40 inline-flex h-11 w-11 items-center justify-center rounded-full bg-black/35 text-white shadow-lg backdrop-blur" aria-label="Questions"><Menu size={22} /></button>

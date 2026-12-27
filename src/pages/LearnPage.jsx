@@ -1,3 +1,4 @@
+import { SaveResource, StudentSpace, StudyDashboard, useStudy } from '../components/StudentSpace';
 import { useEffect, useMemo, useState } from 'react';
 import { buildCatalog, searchCatalog } from '../utils/moduleSearch.mjs';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -105,7 +106,7 @@ function Breadcrumbs({ items }) {
   return (
     <nav aria-label="Fil d'Ariane" className="mb-5 flex flex-wrap items-center gap-2 text-sm text-slate-500">
       <Link to="/learn" className="font-semibold text-primary hover:underline">
-        Learn
+        Mon espace
       </Link>
       {items.map((item) => (
         <span key={item.href || item.label} className="flex items-center gap-2">
@@ -379,6 +380,8 @@ function ModuleCard({ institution, program, semester, moduleItem, resources }) {
 }
 
 function ResourceRow({ resource, moduleItem, scope, completed, onToggle }) {
+  const { dispatch } = useStudy();
+  const record = () => dispatch({ type: 'open', moduleId: moduleItem.id, resourceId: resource.id });
   const linkMode = getResourceLinkMode(resource, moduleItem, scope);
   const normalizedCategory = getNormalizedResourceCategory(resource.category);
 
@@ -416,7 +419,10 @@ function ResourceRow({ resource, moduleItem, scope, completed, onToggle }) {
         </div>
       </div>
       <div className="flex flex-wrap gap-2 sm:flex-shrink-0">
+        <SaveResource moduleId={moduleItem.id} resource={resource} />
         <a
+          onClick={record}
+          onAuxClick={event => { if (event.button === 1) record(); }}
           href={resource.fileUrl}
           target="_blank"
           rel="noopener noreferrer"
@@ -430,7 +436,8 @@ function ResourceRow({ resource, moduleItem, scope, completed, onToggle }) {
   );
 }
 
-function InstitutionsView({ data, search, setSearch }) {
+function InstitutionsView({ data, resources }) {
+  const [search, setSearch] = useState('');
   const catalog = useMemo(() => buildCatalog(data), [data]);
   const { schools, results } = searchCatalog(data.institutions, catalog, search);
   const count = search.trim() ? results.length : catalog.length;
@@ -462,6 +469,8 @@ function InstitutionsView({ data, search, setSearch }) {
           {schools.length > 0 && <> · {schools.length} établissement{schools.length !== 1 ? 's' : ''}</>}
         </p>
       </div>
+
+      {!search.trim() && <StudyDashboard catalog={catalog} resources={resources} />}
 
       {!schools.length && !results.length && (
         <EmptyState
@@ -643,6 +652,11 @@ function SemesterView({ institution, program, semester, modules, resources }) {
 }
 
 function ModuleView({ institution, program, semester, moduleItem, resources }) {
+  const { dispatch } = useStudy();
+  useEffect(() => {
+    dispatch({ type: 'visit', moduleId: moduleItem.id });
+  }, [dispatch, moduleItem.id]);
+
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [completedIds, setCompletedIds] = useState(() => readCompleted());
 
@@ -774,7 +788,6 @@ function ModuleView({ institution, program, semester, moduleItem, resources }) {
 export default function LearnPage({ resources }) {
   const { institutionSlug, programSlug, semesterSlug, moduleSlug } = useParams();
   const { data, loading, error, refetch } = useAcademicTree();
-  const [search, setSearch] = useState('');
   const institution = data.institutions.find((item) => item.slug === institutionSlug);
   const programs = sortByOrder(data.programs.filter((program) => program.institutionId === institution?.id));
   const selectedProgram =
@@ -816,7 +829,7 @@ export default function LearnPage({ resources }) {
   let content = null;
 
   if (!institutionSlug) {
-    content = <InstitutionsView data={data} search={search} setSearch={setSearch} />;
+    content = <InstitutionsView data={data} resources={resources} />;
   } else if (!institution) {
     content = (
       <EmptyState
@@ -891,7 +904,9 @@ export default function LearnPage({ resources }) {
   return (
     <div className="min-h-screen bg-[#f4f6fb]">
       <Header canGoBack={Boolean(institutionSlug)} />
-      <main className="mx-auto max-w-6xl px-5 py-12">{content}</main>
+      <main className="mx-auto max-w-6xl px-5 py-8">
+        <StudentSpace>{content}</StudentSpace>
+      </main>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { useAuth } from '@clerk/clerk-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -337,7 +338,7 @@ function PageMotifLayer() {
   );
 }
 
-function FinalCtaSection({ onOpenWaitlist }) {
+function FinalCtaSection({ onStart }) {
   const titleLines = [
     'Ready to Upgrade',
     'Your Brain?',
@@ -400,14 +401,14 @@ function FinalCtaSection({ onOpenWaitlist }) {
         </h2>
 
         <motion.button
-          onClick={onOpenWaitlist}
+          onClick={onStart}
           whileHover={{ y: -2 }}
           whileTap={{ scale: 0.95 }}
           data-testid="button-final-cta"
           className="inline-flex w-[min(24rem,calc(100vw-2rem))] items-center justify-between gap-4 rounded-full bg-white px-6 py-4 text-xs font-black uppercase tracking-[0.04em] text-black shadow-[0_12px_34px_rgba(0,0,0,0.28),inset_0_0_16px_rgba(82,111,245,0.14)] transition-all hover:scale-105 hover:bg-white active:scale-95 sm:w-[min(26rem,calc(100vw-2rem))] sm:px-9 sm:py-5 sm:text-base"
         >
           <BrainCircuit size={23} strokeWidth={2.5} />
-          <span>Get Early Access Now</span>
+          <span>Start Learning</span>
           <Zap size={23} strokeWidth={2.5} fill="currentColor" />
         </motion.button>
       </div>
@@ -947,6 +948,8 @@ function TestimonialCard({ name, handle, quote, delay }) {
 
 export default function HomePage() {
   const navigate = useNavigate();
+  const { isSignedIn } = useAuth();
+  const openLearning = () => navigate(isSignedIn ? '/learn' : '/auth');
   const { scrollY, scrollYProgress } = useScroll();
   const y1 = useTransform(scrollYProgress, [0, 1], [0, 200]);
   const y2 = useTransform(scrollYProgress, [0, 1], [0, -200]);
@@ -1068,57 +1071,57 @@ export default function HomePage() {
             </a>
           </nav>
           <motion.button
-            onClick={() => navigate('/auth')}
+            onClick={openLearning}
             whileHover={{ y: -1 }}
             whileTap={{ scale: 0.96 }}
             data-testid="button-nav-login"
             className="rounded-full bg-[#2a2a2a] px-6 py-2.5 text-sm font-black text-white shadow-[0_8px_20px_rgba(0,0,0,0.2)] transition-all hover:bg-[#1f1f1f]"
           >
-            Log In
+            {isSignedIn ? 'My courses' : 'Log In'}
           </motion.button>
         </motion.div>
       </motion.header>
 
       <main className="relative z-10">
-        <section className="px-6 pb-20 pt-24 md:pb-32 md:pt-36">
+        <section className="px-5 pb-12 pt-28 sm:px-6 md:pb-32 md:pt-36">
           <div className="container mx-auto max-w-6xl">
-            <div className="grid items-center gap-16 md:grid-cols-2">
+            <div className="grid items-center gap-10 md:gap-16 md:grid-cols-2">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6 }}
-                className="flex flex-col gap-8"
+                className="flex flex-col gap-5 lg:gap-8"
               >
                 <div className="inline-flex w-fit items-center gap-2 rounded-full border border-accent/30 bg-accent/20 px-4 py-2 text-sm font-bold text-accent-foreground">
                   <Zap size={16} className="text-accent-foreground" />
-                  <span>The new way to learn STEM</span>
+                  <span>For students in Morocco</span>
                 </div>
-                <h1 className="font-heading text-6xl font-black leading-[1.05] tracking-tight md:text-7xl lg:text-8xl">
-                  <span className="block">Stop Reading.</span>
-                  <span className="block text-primary">Start Doing.</span>
+                <h1 className="font-heading text-[clamp(2rem,11vw,3.75rem)] font-black leading-[1.05] tracking-tight md:text-[min(5.5vw,4.5rem)]">
+                  <span className="block">Your courses.</span>
+                  <span className="block text-primary">One place.</span>
                 </h1>
-                <p className="max-w-lg text-xl font-medium leading-relaxed text-muted-foreground">
-                  Find your university, choose a module, and practise with course notes, solved TDs and past exams.
+                <p className="max-w-lg text-lg md:text-xl font-medium leading-relaxed text-muted-foreground">
+                  Choose your university and module to find course notes, solved TDs and past exams.
                 </p>
-                <div className="flex flex-col gap-4 pt-4 sm:flex-row">
+                <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:flex-wrap sm:gap-3">
                   <motion.button
-                    onClick={() => window.location.href = '/auth'}
+                    onClick={openLearning}
                     whileHover={{ y: -2 }}
                     whileTap={{ scale: 0.95 }}
                     data-testid="button-hero-cta"
                     className="flex items-center justify-center gap-2 rounded-full bg-[#0c2ddb] px-8 py-4 text-lg font-black text-white shadow-[0_12px_28px_rgba(12,45,219,0.22)] transition-all hover:scale-105 hover:bg-[#0b27c5] active:scale-95"
                   >
-                    Start Learning <ArrowRight size={20} />
+                    {isSignedIn ? 'Continue learning' : 'Start learning'} <ArrowRight size={20} />
                   </motion.button>
-                  <motion.button
-                    onClick={() => setWaitlistOpen(true)}
+                  <motion.a
+                    href="#demo"
                     whileHover={{ y: -2 }}
                     whileTap={{ scale: 0.95 }}
                     data-testid="button-hero-secondary"
-                    className="rounded-full border border-primary/20 bg-primary/85 px-8 py-4 text-lg font-bold text-white shadow-[0_12px_28px_rgba(13,62,255,0.18)] transition-all hover:bg-primary/95"
+                    className="inline-flex items-center justify-center rounded-full border border-primary/30 bg-white/60 px-6 py-3 text-base font-bold text-[#0c2ddb] transition-colors hover:bg-white"
                   >
-                    Join Waitlist
-                  </motion.button>
+                    Try the demo
+                  </motion.a>
                 </div>
               </motion.div>
 
@@ -1226,7 +1229,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <FinalCtaSection onOpenWaitlist={() => setWaitlistOpen(true)} />
+        <FinalCtaSection onStart={openLearning} />
       </main>
 
       <SiteFooter onOpenWaitlist={() => setWaitlistOpen(true)} />

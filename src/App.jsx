@@ -1,24 +1,25 @@
+import { updatePageMetadata } from './pageMetadata.js';
 import { Suspense, lazy, useEffect } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { Analytics } from '@vercel/analytics/react'
-import { trackPageVisit } from './analytics';
-import { useResources } from './hooks/useResources';
 import { useAuth, useUser } from '@clerk/clerk-react';
 import { createResource, deleteResource, updateResource } from './services/resourcesApi';
 import { syncCurrentUser } from './services/userApi.js';
-import AdminPage from './pages/AdminPage';
-import AuthPage from './pages/AuthPage';
+
 import HomePage from './pages/HomePage';
-import LearnPage from './pages/LearnPage';
-import PrivacyPage from './pages/PrivacyPage';
-import TermsPage from './pages/TermsPage';
+
 import Layout from './components/Layout';
-import SiteFooter from './components/SiteFooter';
 import PrivacyChoices from './components/PrivacyChoices';
 import { useAnalyticsChoice } from './privacyConsent';
 import ProtectedRoute from './components/ProtectedRoute';
 import RoleProtectedRoute from './components/RoleProtectedRoute';
 import { USER_ROLES } from './constants/roles';
+
+const LearnRoute = lazy(() => import('./LearnRoute'));
+const AdminPage = lazy(() => import('./pages/AdminPage'));
+const AuthPage = lazy(() => import('./pages/AuthPage'));
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
+const TermsPage = lazy(() => import('./pages/TermsPage'));
 
 const ConcoursLayout = lazy(() => import('./layouts/ConcoursLayout.jsx'));
 const ConcoursDashboardPage = lazy(() => import('./pages/concours/ConcoursDashboardPage.jsx'));
@@ -68,7 +69,8 @@ function AnalyticsTracker() {
       return;
     }
 
-    trackPageVisit(`${location.pathname}${location.search}`).catch((error) => {
+    if (choice !== 'accepted') return;
+    import('./analytics').then(({ trackPageVisit }) => trackPageVisit(`${location.pathname}${location.search}`)).catch((error) => {
       console.error('Failed to track analytics visit', error);
     });
   }, [location.pathname, location.search, choice]);
@@ -77,6 +79,8 @@ function AnalyticsTracker() {
 }
 
 export default function App() {
+  const { pathname } = useLocation();
+  useEffect(() => { updatePageMetadata(pathname); }, [pathname]);
   const choice = useAnalyticsChoice();
   return (
     <>
@@ -161,17 +165,6 @@ function UserSync() {
   }, [getToken, location.pathname, location.search, user]);
 
   return null;
-}
-
-function LearnRoute() {
-  const { resources } = useResources();
-
-  return (
-    <>
-      <ProtectedRoute element={<LearnPage resources={resources} />} />
-      <SiteFooter />
-    </>
-  );
 }
 
 function AdminRoute() {

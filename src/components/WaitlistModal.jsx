@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, CheckCircle, Loader2, Mail, X } from 'lucide-react';
-import { addEmail } from '../waitlist';
+
 
 export default function WaitlistModal({ isOpen, onClose }) {
   const [email, setEmail] = useState('');
@@ -16,7 +16,8 @@ export default function WaitlistModal({ isOpen, onClose }) {
   setStatus('loading');
 
   try {
-    await addEmail(email);
+    const { addEmail } = await import('../waitlist');
+      await addEmail(email);
     setStatus('success');
     setEmail('');
   } catch (err) {

@@ -13,7 +13,7 @@ export default function ConcoursMobileHeader({ onOpen }) {
           <Menu size={20} />
         </button>
         <div className="text-center">
-          <div className="text-sm font-black text-slate-950">Shazax Concours</div>
+          <div className="text-sm font-black text-slate-950">Shyrmex Concours</div>
           <div className="text-xs font-bold text-slate-400">QCM premium</div>
         </div>
         <div className="h-11 w-11" />

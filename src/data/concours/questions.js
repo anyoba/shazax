@@ -31,7 +31,7 @@ export const concoursQuestions = [
     hint: 'Un polynome est continu sur R.',
     explanation: 'Comme x^3 - 8 est un polynome, on remplace directement x par 2 : 8 - 8 = 0.',
     quickTip: 'Pour un polynome, commence par la substitution directe.',
-    source: 'Question creee par Shazax',
+    source: 'Question créée par Shyrmex',
     status: 'published',
   },
   {
@@ -55,7 +55,7 @@ export const concoursQuestions = [
     hint: 'Factorise x^2 - 1.',
     explanation: 'On a x^2 - 1 = (x - 1)(x + 1). Pour x different de 1, la fraction vaut x + 1, donc la limite vaut 2.',
     quickTip: 'Une forme 0/0 invite souvent a factoriser.',
-    source: 'Question creee par Shazax',
+    source: 'Question créée par Shyrmex',
     status: 'published',
   },
   {
@@ -75,7 +75,7 @@ export const concoursQuestions = [
     hint: 'C est une limite remarquable.',
     explanation: 'La limite remarquable sin(x)/x quand x tend vers 0 vaut 1.',
     quickTip: 'Memorise les limites remarquables classiques.',
-    source: 'Question creee par Shazax',
+    source: 'Question créée par Shyrmex',
     status: 'published',
   },
   {
@@ -99,7 +99,7 @@ export const concoursQuestions = [
     hint: 'Compare les coefficients dominants.',
     explanation: 'Au voisinage de +infini, les termes dominants sont 3x^2 et x^2. Le quotient tend vers 3.',
     quickTip: 'Pour les fractions rationnelles, compare les degres.',
-    source: 'Question creee par Shazax',
+    source: 'Question créée par Shyrmex',
     status: 'published',
   },
   {
@@ -123,7 +123,7 @@ export const concoursQuestions = [
     hint: 'Une asymptote horizontale s ecrit y = constante.',
     explanation: 'Le trace se rapproche de la droite horizontale y = 2 lorsque x devient grand.',
     quickTip: 'Ne confonds pas asymptote horizontale et verticale.',
-    source: 'Question creee par Shazax',
+    source: 'Question créée par Shyrmex',
     status: 'published',
   },
   {
@@ -147,7 +147,7 @@ export const concoursQuestions = [
     hint: 'Si x est positif et tres petit, 1/x devient tres grand.',
     explanation: 'Pour x > 0 proche de 0, le quotient 1/x augmente sans borne. La limite vaut +infini.',
     quickTip: 'Le signe du cote d approche compte pres de 0.',
-    source: 'Question creee par Shazax',
+    source: 'Question créée par Shyrmex',
     status: 'published',
   },
   {
@@ -167,7 +167,7 @@ export const concoursQuestions = [
     hint: 'La fonction affine est continue.',
     explanation: 'On remplace x par 3 : 2*3 + 5 = 11.',
     quickTip: 'Les fonctions affines sont continues partout.',
-    source: 'Question creee par Shazax',
+    source: 'Question créée par Shyrmex',
     status: 'published',
   },
   {
@@ -191,7 +191,7 @@ export const concoursQuestions = [
     hint: 'Utilise le developpement limite de cos(x).',
     explanation: 'Pres de 0, cos(x) = 1 - x^2/2 + o(x^2), donc 1 - cos(x) est equivalent a x^2/2.',
     quickTip: '1 - cos(x) est equivalent a x^2/2 pres de 0.',
-    source: 'Question creee par Shazax',
+    source: 'Question créée par Shyrmex',
     status: 'published',
   },
   {
@@ -215,7 +215,7 @@ export const concoursQuestions = [
     hint: 'La continuite relie limite et valeur de la fonction.',
     explanation: 'Par definition, f est continue en a si la limite de f(x) quand x tend vers a existe et vaut f(a).',
     quickTip: 'Continuite ne signifie pas toujours derivabilite.',
-    source: 'Question creee par Shazax',
+    source: 'Question créée par Shyrmex',
     status: 'published',
   },
   {
@@ -239,7 +239,7 @@ export const concoursQuestions = [
     hint: 'Compare les deux limites laterales.',
     explanation: 'Si les limites laterales sont differentes, la limite en a n existe pas, donc la fonction n est pas continue en a.',
     quickTip: 'Les limites laterales sont essentielles aux points sensibles.',
-    source: 'Question creee par Shazax',
+    source: 'Question créée par Shyrmex',
     status: 'published',
   },
   {
@@ -263,7 +263,7 @@ export const concoursQuestions = [
     hint: 'Utilise (x^n) prime = n x^(n-1).',
     explanation: 'La derivee de x^2 est 2x.',
     quickTip: 'Applique directement la regle des puissances.',
-    source: 'Question creee par Shazax',
+    source: 'Question créée par Shyrmex',
     status: 'published',
   },
   {
@@ -283,7 +283,7 @@ export const concoursQuestions = [
     hint: 'Derive d abord f.',
     explanation: 'f prime(x)=6x, donc f prime(2)=12.',
     quickTip: 'Ne remplace pas avant de deriver.',
-    source: 'Question creee par Shazax',
+    source: 'Question créée par Shyrmex',
     status: 'published',
   },
   {
@@ -307,7 +307,7 @@ export const concoursQuestions = [
     hint: 'Elle porte le nom du physicien lie aux lois du mouvement.',
     explanation: 'La force s exprime en Newton, symbole N.',
     quickTip: 'Force = Newton, energie = Joule.',
-    source: 'Question creee par Shazax',
+    source: 'Question créée par Shyrmex',
     status: 'published',
   },
   {
@@ -327,7 +327,7 @@ export const concoursQuestions = [
     hint: 'v = d / t.',
     explanation: 'La vitesse moyenne vaut 40 / 8 = 5 m/s.',
     quickTip: 'Verifie toujours les unites.',
-    source: 'Question creee par Shazax',
+    source: 'Question créée par Shyrmex',
     status: 'published',
   },
   {
@@ -351,7 +351,7 @@ export const concoursQuestions = [
     hint: 'On ajoute du solvant, pas du solute.',
     explanation: 'Pendant une dilution, la quantite de solute conservee reste constante.',
     quickTip: 'Dilution : C1V1 = C2V2.',
-    source: 'Question creee par Shazax',
+    source: 'Question créée par Shyrmex',
     status: 'published',
   },
   {
@@ -371,7 +371,7 @@ export const concoursQuestions = [
     hint: 'Chaque unite de pH correspond a un facteur 10.',
     explanation: 'La difference de pH est 2, donc la concentration en H3O+ est multipliee par 10^2 = 100.',
     quickTip: 'Deux unites de pH font un facteur 100.',
-    source: 'Question creee par Shazax',
+    source: 'Question créée par Shyrmex',
     status: 'published',
   },
   {
@@ -395,7 +395,7 @@ export const concoursQuestions = [
     hint: 'C est une molecule contenue dans les chromosomes.',
     explanation: 'L ADN porte l information genetique des cellules.',
     quickTip: 'ADN et chromosomes vont ensemble dans les questions de genetique.',
-    source: 'Question creee par Shazax',
+    source: 'Question créée par Shyrmex',
     status: 'published',
   },
   {
@@ -419,7 +419,7 @@ export const concoursQuestions = [
     hint: 'Pense au renouvellement des cellules.',
     explanation: 'La mitose produit deux cellules filles genetiquement identiques a la cellule mere.',
     quickTip: 'Mitose = cellules identiques, meiose = gametes.',
-    source: 'Question creee par Shazax',
+    source: 'Question créée par Shyrmex',
     status: 'published',
   },
   {
@@ -443,7 +443,7 @@ export const concoursQuestions = [
     hint: 'Utilise -b / 2a.',
     explanation: 'Pour ax^2 + bx + c, le sommet a pour abscisse -b/(2a). Ici -(-4)/(2*1)=2.',
     quickTip: 'Le sommet d une parabole donne l extremum.',
-    source: 'Question creee par Shazax',
+    source: 'Question créée par Shyrmex',
     status: 'published',
   },
   {
@@ -467,7 +467,7 @@ export const concoursQuestions = [
     hint: 'Une fonction croissante conserve l ordre.',
     explanation: 'Si f est strictement croissante, a < b implique f(a) < f(b).',
     quickTip: 'Croissante conserve l ordre, decroissante l inverse.',
-    source: 'Question creee par Shazax',
+    source: 'Question créée par Shyrmex',
     status: 'published',
   },
   {
@@ -491,7 +491,7 @@ export const concoursQuestions = [
     hint: 'Chaque terme est multiplie par 2.',
     explanation: 'La suite double a chaque etape : apres 16 vient 32.',
     quickTip: 'Teste addition, multiplication puis alternance.',
-    source: 'Question creee par Shazax',
+    source: 'Question créée par Shyrmex',
     status: 'published',
   },
   {
@@ -515,7 +515,7 @@ export const concoursQuestions = [
     hint: 'Compte les cotes.',
     explanation: 'La suite augmente le nombre de cotes : 3, 4, 5, puis 6.',
     quickTip: 'Dans les suites visuelles, compte les elements mesurables.',
-    source: 'Question creee par Shazax',
+    source: 'Question créée par Shyrmex',
     status: 'published',
   },
 ];

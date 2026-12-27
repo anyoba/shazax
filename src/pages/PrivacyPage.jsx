@@ -27,7 +27,7 @@ export default function PrivacyPage() {
           <p className="mb-3 text-sm font-black uppercase tracking-[0.22em] text-primary">Confidentialite</p>
           <h1 className="font-heading text-4xl font-black tracking-tight md:text-5xl">Politique de confidentialite</h1>
           <p className="mt-5 max-w-2xl text-base font-medium leading-7 text-slate-600">
-            Cette politique explique comment Shazaxx collecte, utilise, conserve et protege les donnees necessaires au fonctionnement de la plateforme.
+            Cette politique explique comment Shyrmex collecte, utilise, conserve et protege les donnees necessaires au fonctionnement de la plateforme.
           </p>
           <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-600">
             Derniere mise a jour: {lastUpdated}

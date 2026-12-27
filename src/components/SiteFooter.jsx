@@ -17,8 +17,8 @@ export default function SiteFooter({ onOpenWaitlist }) {
           <div className="grid gap-10 rounded-[2rem] border border-white/10 bg-white/[0.055] p-6 shadow-[0_30px_90px_rgba(0,0,0,0.28)] backdrop-blur-xl md:grid-cols-[1.25fr_0.75fr_0.75fr] md:p-8">
             <div>
               <div className="flex items-center gap-3">
-                <BrandLogo className="h-11 w-11" alt="Shazax" />
-                <span className="font-heading text-2xl font-black tracking-tight">Shazaxx</span>
+                <BrandLogo className="h-11 w-11" alt="Shyrmex" />
+                <span className="font-heading text-2xl font-black tracking-tight">Shyrmex</span>
               </div>
               <p className="mt-5 max-w-md text-sm font-medium leading-6 text-white/55">
                 Organized courses, TDs, exams, and academic resources built for Moroccan students who want to move faster.
@@ -59,7 +59,7 @@ export default function SiteFooter({ onOpenWaitlist }) {
           </div>
 
           <div className="mt-8 grid items-center gap-3 border-t border-white/10 pt-6 text-center text-xs font-semibold text-white/38 md:grid-cols-3">
-            <span className="md:justify-self-start">&copy; 2026 Shazaxx. All rights reserved.</span>
+            <span className="md:justify-self-start">&copy; 2026 Shyrmex. All rights reserved.</span>
             <span className="md:justify-self-center">
               Made with <span className="text-white/70">{'\u2764\uFE0F'}</span> by{' '}
               <motion.a

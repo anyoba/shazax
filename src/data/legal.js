@@ -1,10 +1,10 @@
 export const termsSections = [
   { title: 'Objet et contact', items: [
-    'Shazaxx est une plateforme indépendante de cours PDF, TD, corrigés, examens et outils de révision. Elle ne représente pas les établissements cités et ne délivre aucun diplôme officiel.',
+    'Shyrmex est une plateforme indépendante de cours PDF, TD, corrigés, examens et outils de révision. Elle ne représente pas les établissements cités et ne délivre aucun diplôme officiel.',
     'Le contact actuellement disponible pour les questions, réclamations et signalements est @med_shazaxx sur Instagram, accessible en bas de cette page.',
   ] },
   { title: 'Accès actuellement gratuit', items: [
-    'Toutes les fonctionnalités et ressources actuellement proposées par Shazaxx sont gratuites, sous réserve de leur disponibilité et des droits de votre compte. Aucun achat ni abonnement payant n’est requis pour cet accès.',
+    'Toutes les fonctionnalités et ressources actuellement proposées par Shyrmex sont gratuites, sous réserve de leur disponibilité et des droits de votre compte. Aucun achat ni abonnement payant n’est requis pour cet accès.',
     'Les frais de connexion de votre opérateur restent à votre charge. Les sites tiers appliquent leurs propres conditions.',
     'Une éventuelle offre payante future nécessitera une information claire sur le prix et votre accord explicite préalable. Votre compte actuel ne permet aucun prélèvement ni paiement rétroactif.',
   ] },
@@ -36,11 +36,11 @@ export const termsSections = [
 
 export const privacySections = [
   { title: 'Responsable et contact', items: [
-    'Shazaxx détermine les finalités des traitements décrits ici. Le contact actuellement disponible pour vos questions et demandes est @med_shazaxx sur Instagram, accessible en bas de cette page.',
+    'Shyrmex détermine les finalités des traitements décrits ici. Le contact actuellement disponible pour vos questions et demandes est @med_shazaxx sur Instagram, accessible en bas de cette page.',
     'Ne transmettez pas de mot de passe ni de pièce d’identité dans un premier message.',
   ] },
   { title: 'Compte et finalités', items: [
-    'Clerk gère l’authentification et les sessions. Shazaxx reçoit notamment votre identifiant, nom affiché, adresse e-mail et photo de profil lorsqu’ils sont disponibles. Google intervient si vous choisissez cette connexion.',
+    'Clerk gère l’authentification et les sessions. Shyrmex reçoit notamment votre identifiant, nom affiché, adresse e-mail et photo de profil lorsqu’ils sont disponibles. Google intervient si vous choisissez cette connexion.',
     'Les données nécessaires à l’authentification permettent l’accès aux espaces protégés, la sécurité et la gestion du compte. Vous pouvez consulter les pages publiques sans compte. Les informations facultatives ne doivent pas contenir de données sensibles.',
     'Les traitements nécessaires servent à fournir le service demandé et à le sécuriser. Les statistiques facultatives et les notifications demandées reposent sur votre consentement ; certaines conservations peuvent découler d’une obligation légale.',
   ] },
@@ -62,7 +62,7 @@ export const privacySections = [
   { title: 'Prestataires et partage', items: [
     'Clerk fournit l’authentification ; Google intervient pour sa connexion ; Firebase/Firestore fournit le stockage ; Vercel fournit l’hébergement et les fonctions serveur ; Formspree transmet les formulaires. Ces prestataires peuvent traiter les données techniques nécessaires à leurs prestations.',
     'Selon leur configuration, ces services peuvent traiter des données hors du Maroc. L’éditeur doit vérifier les lieux de traitement et les garanties et formalités applicables ; cette politique ne certifie pas que ces démarches ont été accomplies.',
-    'Shazaxx ne vend pas vos données. Une transmission peut être nécessaire pour une obligation légale ou une demande juridiquement valable. Les sites externes, dont Instagram et les hébergeurs de documents, appliquent aussi leurs propres politiques.',
+    'Shyrmex ne vend pas vos données. Une transmission peut être nécessaire pour une obligation légale ou une demande juridiquement valable. Les sites externes, dont Instagram et les hébergeurs de documents, appliquent aussi leurs propres politiques.',
   ] },
   { title: 'Conservation', items: [
     'Les données de compte, d’accès et de résultats sont conservées pour fournir le service tant que le compte est utilisé, sous réserve de votre demande de suppression et des obligations légales. L’historique est limité à 12 pages distinctes, sans durée maximale automatique annoncée.',

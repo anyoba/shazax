@@ -75,7 +75,7 @@ export default function WaitlistModal({ isOpen, onClose }) {
                     </div>
                     <h2 className="mb-2 font-heading text-2xl font-black">You&apos;re on the list!</h2>
                     <p className="font-medium text-muted-foreground">
-                      We&apos;ll notify you when Shazaxx launches any{' '}
+                      We&apos;ll notify you when Shyrmex launches any{' '}
                       <span className="font-bold text-foreground">Update</span>
                     </p>
                     <motion.button
@@ -97,7 +97,7 @@ export default function WaitlistModal({ isOpen, onClose }) {
                       <span className="font-bold text-foreground">Update</span>
                     </p>
                    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-  <p className="text-xs leading-5 text-slate-600">En cliquant sur Notify Me, vous demandez les notifications Shazaxx par e-mail. Vous pouvez retirer cette demande via le contact indiqué. <Link to="/privacy" onClick={handleClose} className="underline">Confidentialité et destinataires</Link>.</p>
+  <p className="text-xs leading-5 text-slate-600">En cliquant sur Notify Me, vous demandez les notifications Shyrmex par e-mail. Vous pouvez retirer cette demande via le contact indiqué. <Link to="/privacy" onClick={handleClose} className="underline">Confidentialité et destinataires</Link>.</p>
   <div className="relative">
     <Mail
       size={16}

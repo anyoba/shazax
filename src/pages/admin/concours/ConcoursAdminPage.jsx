@@ -279,7 +279,7 @@ export default function ConcoursAdminPage() {
   return (
     <div className="min-h-screen bg-gray-950 px-4 py-6 text-white sm:px-6">
       <div className="mx-auto max-w-7xl space-y-6">
-        <header className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"><div><Badge tone="violet">Admin Firestore</Badge><h1 className="mt-3 text-3xl font-black">Administration Shazaxx Concours</h1><p className="mt-2 text-sm text-white/45">CRUD reel, role-based API, scoring serveur.</p></div><Tabs tabs={TABS} activeTab={tab} onChange={setTab} /></header>
+        <header className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"><div><Badge tone="violet">Admin Firestore</Badge><h1 className="mt-3 text-3xl font-black">Administration Shyrmex Concours</h1><p className="mt-2 text-sm text-white/45">CRUD reel, role-based API, scoring serveur.</p></div><Tabs tabs={TABS} activeTab={tab} onChange={setTab} /></header>
         {message ? <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-bold text-white/70">{message}</div> : null}
 
         {tab === 'dashboard' ? <div className="grid gap-4 md:grid-cols-4"><Stat label="Users" value={stats?.totalUsers || 0} /><Stat label="Concours" value={stats?.totalConcours || 0} /><Stat label="Questions" value={stats?.totalQuestions || 0} /><Stat label="Attempts" value={stats?.totalAttempts || 0} /><Stat label="Active users" value={stats?.activeUsers || 0} /><Stat label="Average score" value={`${stats?.averageScore || 0}%`} /><Stat label="New users/week" value={stats?.newUsersThisWeek || 0} /><Stat label="Published" value={concours.filter((item) => item.status === 'published').length} /></div> : null}

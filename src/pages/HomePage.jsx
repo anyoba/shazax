@@ -4,7 +4,6 @@ import {
   AnimatePresence,
   animate,
   motion,
-  useInView,
   useMotionValueEvent,
   useScroll,
   useTransform,
@@ -430,32 +429,6 @@ function FinalCtaSection({ onOpenWaitlist }) {
   );
 }
 
-function FeedbackCounter() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.72 });
-  const [count, setCount] = useState(0);
-
-  useLayoutEffect(() => {
-    if (!isInView) return undefined;
-
-    const controls = animate(0, 99, {
-      duration: 1.05,
-      ease: [0.16, 1, 0.3, 1],
-      onUpdate: (value) => setCount(Math.round(value)),
-    });
-
-    return () => controls.stop();
-  }, [isInView]);
-
-  return (
-    <div ref={ref} className="font-heading text-7xl font-black text-foreground md:text-8xl lg:text-9xl">
-      {String(count).padStart(2, '0')}%
-    </div>
-  );
-}
-
-
-
 function InteractiveDemo() {
   const [angle, setAngle] = useState(45);
   const [ballT, setBallT] = useState(0);
@@ -522,7 +495,7 @@ function InteractiveDemo() {
               <div className="h-3 w-3 rounded-full bg-green-400" />
             </div>
             <div className="mx-auto rounded-md bg-background px-8 py-1 text-xs font-medium text-muted-foreground shadow-sm">
-              shazaxx.com/learn/physics
+              Shyrmex / Physics / Dynamics
             </div>
           </div>
 
@@ -931,7 +904,7 @@ function FocusSection() {
 
                   {feature.title === 'TD & Solutions' && (
                     <div className="mt-4 text-center text-[0.58rem] font-black uppercase tracking-[0.2em] text-slate-400">
-                      Shazaxx learning card
+                      Shyrmex learning card
                     </div>
                   )}
                 </div>
@@ -1065,8 +1038,8 @@ export default function HomePage() {
           }`}
         >
           <div className="flex items-center gap-3">
-            <BrandLogo className="h-10 w-10" alt="Shazax" />
-            <span className="font-heading text-2xl font-black tracking-tight">Shazaxx</span>
+            <BrandLogo className="h-10 w-10" alt="Shyrmex" />
+            <span className="font-heading text-2xl font-black tracking-tight">Shyrmex</span>
           </div>
           <nav className="hidden items-center gap-8 md:flex">
             <a
@@ -1125,7 +1098,7 @@ export default function HomePage() {
                   <span className="block text-primary">Start Doing.</span>
                 </h1>
                 <p className="max-w-lg text-xl font-medium leading-relaxed text-muted-foreground">
-                  Bridge the gap between lectures and exams. Master universities with organized TD, solutions, and interactive tools for total success.
+                  Find your university, choose a module, and practise with course notes, solved TDs and past exams.
                 </p>
                 <div className="flex flex-col gap-4 pt-4 sm:flex-row">
                   <motion.button
@@ -1204,9 +1177,9 @@ export default function HomePage() {
                 viewport={{ once: true }}
                 className="flex flex-col items-center gap-4 text-center"
               >
-                <FeedbackCounter />
+                <div className="font-heading text-7xl font-black text-foreground md:text-8xl lg:text-9xl">250+</div>
                 <div className="flex items-center justify-center gap-2 text-sm font-bold uppercase tracking-widest text-primary md:text-base">
-                  <Heart size={18} fill="currentColor" /> Positive Feedback from Students
+                  Study resources for Moroccan students
                 </div>
               </motion.div>
             </div>

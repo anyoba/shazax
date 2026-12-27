@@ -55,7 +55,7 @@ export const privacySections = [
     'Les notifications sont facultatives et distinctes de la création du compte. Vous pouvez retirer votre demande via le contact indiqué, sans perdre l’accès gratuit au site.',
   ] },
   { title: 'Cookies, stockage et statistiques', items: [
-    'L’authentification et la sécurité utilisent des cookies ou mécanismes de session. Le navigateur peut conserver des préférences, caches de ressources et progression locale. Effacer ces données peut vous déconnecter ou supprimer une progression uniquement locale.',
+    'L’authentification et la sécurité utilisent des cookies ou mécanismes de session. Dans Learn, les identifiants des ressources terminées et des favoris sont associés à votre compte pour synchroniser vos appareils. Une copie locale et les changements en attente sont conservés dans le navigateur. Le dernier fichier à reprendre reste sur cet appareil. Effacer ces données peut vous déconnecter ou supprimer une progression uniquement locale.',
     'Les statistiques facultatives sont désactivées avant votre acceptation. Vous pouvez accepter ou refuser, puis modifier votre choix sur cette page.',
     'Si vous acceptez, les statistiques internes peuvent enregistrer la page, un identifiant de session, la page d’origine, le navigateur, la langue, les dimensions d’écran et la date. Vercel peut également produire des statistiques d’audience. Les statistiques internes ne sont pas présentées comme anonymes.',
   ] },

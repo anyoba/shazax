@@ -35,16 +35,6 @@ import {
 import { sortByOrder } from '../utils/academicValidation';
 import BrandLogo from '../components/BrandLogo';
 
-const COMPLETED_KEY = 'learn_completed_resources';
-
-function readCompleted() {
-  try {
-    return new Set(JSON.parse(window.localStorage.getItem(COMPLETED_KEY) || '[]'));
-  } catch {
-    return new Set();
-  }
-}
-
 function getCategoryLabel(categoryId) {
   return RESOURCE_CATEGORIES.find((category) => category.id === categoryId)?.label || 'Non classé';
 }
@@ -652,13 +642,13 @@ function SemesterView({ institution, program, semester, modules, resources }) {
 }
 
 function ModuleView({ institution, program, semester, moduleItem, resources }) {
-  const { dispatch } = useStudy();
+  const { dispatch, state } = useStudy();
   useEffect(() => {
     dispatch({ type: 'visit', moduleId: moduleItem.id });
   }, [dispatch, moduleItem.id]);
 
   const [selectedCategory, setSelectedCategory] = useState(null);
-  const [completedIds, setCompletedIds] = useState(() => readCompleted());
+  const completedIds = useMemo(() => new Set(state.done), [state.done]);
 
   const [unfinishedOnly, setUnfinishedOnly] = useState(false);
   const moduleResources = useMemo(() => {
@@ -679,17 +669,8 @@ function ModuleView({ institution, program, semester, moduleItem, resources }) {
   const inCategory = (resource, id) => !id || getNormalizedResourceCategory(resource.category) === id;
   const visibleResources = available.filter(resource => inCategory(resource, selectedCategory));
 
-  useEffect(() => {
-    window.localStorage.setItem(COMPLETED_KEY, JSON.stringify([...completedIds]));
-  }, [completedIds]);
-
   function toggleDone(resourceId) {
-    setCompletedIds((previousIds) => {
-      const nextIds = new Set(previousIds);
-      if (nextIds.has(resourceId)) nextIds.delete(resourceId);
-      else nextIds.add(resourceId);
-      return nextIds;
-    });
+    dispatch({ type: 'done', resourceId });
   }
 
   return (
@@ -711,7 +692,7 @@ function ModuleView({ institution, program, semester, moduleItem, resources }) {
             </div>
             <h1 className="font-heading text-4xl font-black text-slate-950">{moduleItem.name}</h1>
             <p className="mt-2 text-sm text-slate-500">
-              Coche chaque ressource terminée. Ta progression est enregistrée sur ce navigateur.
+              Coche chaque ressource terminée. Ta progression est liée à ton compte.
             </p>
           </div>
           <div className="md:min-w-[245px]">

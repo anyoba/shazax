@@ -142,7 +142,7 @@ function Header({ canGoBack }) {
             </button>
           ) : null}
           <Link to="/" className="flex items-center gap-2">
-            <BrandLogo className="h-9 w-9 rounded-xl" alt="Shyrmex" />
+            <BrandLogo className="h-9 w-9" alt="Shyrmex" />
             <span className="font-heading text-lg font-black tracking-tight">Shyrmex Learn</span>
           </Link>
         </div>
@@ -383,18 +383,19 @@ function ResourceRow({ resource, moduleItem, scope, completed, onToggle }) {
   const normalizedCategory = getNormalizedResourceCategory(resource.category);
 
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex items-start gap-4">
+    <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex min-w-0 items-start gap-2">
         <button
           type="button"
           onClick={() => onToggle(resource.id)}
-          className="mt-1 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-slate-300 hover:text-primary"
-          aria-label={completed ? 'Marquer comme non terminé' : 'Marquer comme terminé'}
+          className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full text-slate-300 hover:text-primary"
+          aria-pressed={completed}
+          aria-label={`Terminé · ${resource.title}`}
         >
           {completed ? <CheckCircle2 size={24} className="text-primary" /> : <Circle size={24} />}
         </button>
         <div className="min-w-0">
-          <h3 className={`font-heading text-lg font-black ${completed ? 'text-slate-400 line-through' : 'text-slate-900'}`}>
+          <h3 className={`break-words font-heading text-lg font-black ${completed ? 'text-slate-400 line-through' : 'text-slate-900'}`}>
             {resource.title}
           </h3>
           <div className="mt-2 flex flex-wrap gap-2 text-xs font-bold">
@@ -407,7 +408,7 @@ function ResourceRow({ resource, moduleItem, scope, completed, onToggle }) {
               </span>
             ) : null}
             {resource.fileName ? (
-              <span className="rounded-full bg-blue-50 px-3 py-1 text-blue-600">
+              <span className="max-w-full break-all rounded-xl bg-blue-50 px-3 py-1 text-blue-600">
                 {resource.fileName}
               </span>
             ) : null}
@@ -645,18 +646,24 @@ function ModuleView({ institution, program, semester, moduleItem, resources }) {
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [completedIds, setCompletedIds] = useState(() => readCompleted());
 
+  const [unfinishedOnly, setUnfinishedOnly] = useState(false);
   const moduleResources = useMemo(() => {
     const scope = { institution, program, semester };
-    const linkedResources = resources.filter((resource) => isResourceLinkedToModule(resource, moduleItem, scope));
-    if (!selectedCategory) return linkedResources;
+    return resources.filter(resource => isResourceLinkedToModule(resource, moduleItem, scope));
+  }, [institution, moduleItem, program, resources, semester]);
 
-    return linkedResources.filter(
-      (resource) => getNormalizedResourceCategory(resource.category) === selectedCategory,
-    );
-  }, [institution, moduleItem, program, resources, selectedCategory, semester]);
-
-  const completedCount = moduleResources.filter((resource) => completedIds.has(resource.id)).length;
-  const progressWidth = moduleResources.length > 0 ? (completedCount / moduleResources.length) * 100 : 0;
+  const completedCount = moduleResources.filter(resource => completedIds.has(resource.id)).length;
+  const total = moduleResources.length;
+  const progressWidth = total ? (completedCount / total) * 100 : 0;
+  const available = unfinishedOnly
+    ? moduleResources.filter(resource => !completedIds.has(resource.id))
+    : moduleResources;
+  const categories = [
+    { id: null, label: 'Toutes' },
+    ...RESOURCE_CATEGORIES.filter(category => !category.adminOnly && !category.disabled),
+  ];
+  const inCategory = (resource, id) => !id || getNormalizedResourceCategory(resource.category) === id;
+  const visibleResources = available.filter(resource => inCategory(resource, selectedCategory));
 
   useEffect(() => {
     window.localStorage.setItem(COMPLETED_KEY, JSON.stringify([...completedIds]));
@@ -690,18 +697,17 @@ function ModuleView({ institution, program, semester, moduleItem, resources }) {
             </div>
             <h1 className="font-heading text-4xl font-black text-slate-950">{moduleItem.name}</h1>
             <p className="mt-2 text-sm text-slate-500">
-              Ressources rattachees a ce module academique.
+              Coche chaque ressource terminée. Ta progression est enregistrée sur ce navigateur.
             </p>
           </div>
-          <div className="min-w-[180px]">
-            <div className="mb-2 flex items-center justify-between text-xs font-bold text-slate-500">
-              <span>Progression</span>
-              <span>
-                {completedCount}/{moduleResources.length}
-              </span>
-            </div>
-            <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-              <motion.div
+          <div className="md:min-w-[245px]">
+              <div className="mb-2 flex flex-wrap justify-between gap-2 text-xs font-bold text-slate-600" role="status">
+                <span>Progression du module</span>
+                <span>{completedCount}/{total} · {Math.round(progressWidth)} %</span>
+              </div>
+              <div className="h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar"
+                aria-label="Progression du module" aria-valuenow={Math.round(progressWidth)}>
+                <motion.div
                 className="h-full rounded-full bg-primary"
                 initial={{ width: 0 }}
                 animate={{ width: `${progressWidth}%` }}
@@ -711,50 +717,45 @@ function ModuleView({ institution, program, semester, moduleItem, resources }) {
         </div>
       </section>
 
-      <div className="mb-6 flex flex-wrap gap-3">
-        {RESOURCE_CATEGORIES.filter((category) => !category.adminOnly).map((category) => (
-          <button
-            key={category.id}
-            type="button"
-            onClick={() => {
-              if (!category.disabled) {
-                setSelectedCategory((current) => (current === category.id ? null : category.id));
-              }
-            }}
-            disabled={category.disabled}
-            className={`rounded-full px-5 py-2.5 text-sm font-black transition ${
-              selectedCategory === category.id
-                ? 'bg-slate-900 text-white shadow-sm'
-                : 'border border-slate-200 bg-white text-slate-700 hover:border-primary/40'
-            } ${category.disabled ? 'cursor-not-allowed opacity-60' : ''}`}
-          >
-            {category.label}
-            {category.badge ? (
-              <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-black text-amber-700">
-                {category.badge}
-              </span>
-            ) : null}
-          </button>
-        ))}
-        {selectedCategory ? (
-          <button
-            type="button"
-            onClick={() => setSelectedCategory(null)}
-            className="rounded-full border border-slate-200 bg-slate-50 px-5 py-2.5 text-sm font-black text-slate-500 hover:text-primary"
-          >
-            Toutes
-          </button>
-        ) : null}
+      <div className="mb-5 flex flex-wrap items-center gap-2" role="group" aria-label="Filtrer les ressources">
+        {categories.map(({ id, label }) => {
+          const count = available.filter(resource => inCategory(resource, id)).length;
+          if (id && !count && selectedCategory !== id) return null;
+          return (
+            <button
+              key={id ?? 'all'}
+              type="button"
+              onClick={() => setSelectedCategory(id)}
+              aria-pressed={selectedCategory === id}
+              className={`min-h-11 rounded-full px-4 text-sm font-bold transition ${selectedCategory === id
+                ? 'bg-slate-900 text-white'
+                : 'border border-slate-200 bg-white text-slate-700 hover:border-blue-500'}`}
+            >
+              {label} <span className="ml-1 tabular-nums">{count}</span>
+            </button>
+          );
+        })}
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 px-2 text-sm font-bold text-slate-700 sm:ml-auto">
+          <input type="checkbox" checked={unfinishedOnly} onChange={event => setUnfinishedOnly(event.target.checked)}
+            className="h-5 w-5 accent-blue-700" />
+          À faire
+        </label>
       </div>
 
-      {moduleResources.length === 0 ? (
+      {!visibleResources.length ? (
         <EmptyState
-          title="Aucune ressource disponible"
-          description="Les ressources publiées apparaîtront ici après rattachement au module."
+          title={!total ? 'Aucune ressource disponible' : 'Tout est terminé dans cette sélection'}
+          description={!total ? 'Les ressources de ce module seront publiées ici.' : 'Tu peux revoir les ressources déjà terminées.'}
+          action={total > 0 && (
+            <button className="font-bold text-blue-700" onClick={() => {
+              setSelectedCategory(null);
+              setUnfinishedOnly(false);
+            }}>Tout afficher</button>
+          )}
         />
       ) : (
         <div className="space-y-3">
-          {moduleResources.map((resource) => (
+          {visibleResources.map((resource) => (
             <ResourceRow
               key={resource.id}
               resource={resource}

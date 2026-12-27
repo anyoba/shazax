@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useUser } from '@clerk/clerk-react';
 import { useAuth } from '@clerk/clerk-react';
 import { useEffect, useState } from 'react';
@@ -26,11 +27,12 @@ export default function ConcoursProfilePage() {
   return (
     <div className="space-y-6">
       <section className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-soft">
-        <Badge tone="violet">Profil compte</Badge>
+        <Badge tone="violet">Mon profil</Badge>
         <div className="mt-5 flex items-center gap-4">
-          {user?.profileImageUrl ? <img src={user.profileImageUrl} alt="" className="h-16 w-16 rounded-2xl object-cover" /> : <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-violet-50 text-primary"><User size={28} /></div>}
-          <div><h2 className="text-3xl font-black text-slate-950">{user?.fullName || user?.primaryEmailAddress?.emailAddress || 'Student'}</h2><p className="mt-1 text-sm text-slate-500">{user?.primaryEmailAddress?.emailAddress}</p></div>
+          {user?.imageUrl ? <img src={user.imageUrl} alt="" className="h-16 w-16 rounded-2xl object-cover" /> : <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-violet-50 text-primary"><User size={28} /></div>}
+          <div className="min-w-0 break-words"><h2 className="text-3xl font-black text-slate-950">{user?.fullName || user?.primaryEmailAddress?.emailAddress || 'Student'}</h2><p className="mt-1 text-sm text-slate-500">{user?.primaryEmailAddress?.emailAddress}</p></div>
         </div>
+        <Link className="mt-4 inline-block font-bold text-blue-700" to="/learn?view=profile">Profil et paramètres</Link>
       </section>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard icon={<User size={20} />} label="Attempts" value={progress?.attemptsCount || 0} />

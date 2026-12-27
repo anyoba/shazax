@@ -107,12 +107,12 @@ export default function AuthPage() {
                   transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
                   className="flex origin-center will-change-transform items-center gap-3 rounded-full border border-white/45 bg-[#526ff5]/25 px-4 py-2 shadow-[0_18px_45px_rgba(36,48,245,0.22),inset_0_1px_0_rgba(255,255,255,0.32)] backdrop-blur-md"
                 >
-                  <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-transparent shadow-lg shadow-black/25">
+                  <span className="flex h-9 w-9 items-center justify-center bg-transparent">
                     <img
                       src="/shyrmex-mark.webp"
                       alt=""
                       aria-hidden="true"
-                      className="h-full w-full object-contain mix-blend-screen"
+                      className="h-full w-full object-contain"
                     />
                   </span>
                   <span className="text-sm font-black tracking-tight text-white drop-shadow">Shyrmex Learn</span>

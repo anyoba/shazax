@@ -94,7 +94,7 @@ export default function AdminShell({
       <aside className="fixed left-0 top-0 hidden h-screen w-80 border-r border-white/10 bg-white/[0.045] p-5 backdrop-blur-2xl xl:block">
         <div className="mb-8 rounded-3xl border border-white/10 bg-white/[0.06] p-5">
           <div className="flex items-center gap-3">
-            <BrandLogo className="h-12 w-12 rounded-2xl shadow-[0_20px_45px_rgba(59,130,246,0.24)]" alt="Shyrmex" />
+            <BrandLogo className="h-12 w-12" alt="Shyrmex" />
             <div>
               <div className="font-heading text-xl font-black">Shyrmex Admin</div>
               <div className="mt-1 text-xs font-semibold uppercase tracking-[0.2em] text-white/35">Control center</div>

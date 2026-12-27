@@ -42,7 +42,7 @@ export default function ConcoursSidebar({ collapsed, onToggle, onNavigate }) {
     <div className="flex h-full flex-col">
       <div className="mb-6 flex items-center justify-between gap-3">
         <NavLink to="/concours" onClick={onNavigate} className="flex min-w-0 items-center gap-3">
-          <BrandLogo className="h-11 w-11 rounded-2xl" alt="Shyrmex" />
+          <BrandLogo className="h-11 w-11" alt="Shyrmex" />
           {!collapsed ? (
             <div className="min-w-0">
               <div className="truncate text-lg font-black text-slate-950">Shyrmex Concours</div>

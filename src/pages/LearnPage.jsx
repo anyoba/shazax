@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { buildCatalog, searchCatalog } from '../utils/moduleSearch.mjs';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -157,7 +158,7 @@ function Header({ canGoBack }) {
   );
 }
 
-function InstitutionCard({ institution, programsCount }) {
+function InstitutionCard({ institution, programsCount, modulesCount }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -184,8 +185,10 @@ function InstitutionCard({ institution, programsCount }) {
           {institution.city}
         </span>
       </div>
-      <p className="mt-4 line-clamp-3 min-h-[60px] text-sm leading-6 text-slate-500">
-        {institution.description || 'Contenus académiques en préparation pour cet établissement.'}
+      <p className="mt-3 line-clamp-3 text-sm leading-6 text-slate-500">
+        {modulesCount > 0
+            ? <strong className="text-blue-700">{modulesCount} module{modulesCount > 1 ? 's' : ''}</strong>
+            : institution.description || 'Modules en préparation'}
       </p>
       <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
         <span className="text-sm font-bold text-slate-600">
@@ -426,50 +429,78 @@ function ResourceRow({ resource, moduleItem, scope, completed, onToggle }) {
   );
 }
 
-function InstitutionsView({ institutions, programs }) {
-  const [search, setSearch] = useState('');
-  const normalizedSearch = search.trim().toLowerCase();
-  const visibleInstitutions = institutions.filter((institution) => {
-    if (!normalizedSearch) return true;
-    return `${institution.name} ${institution.shortName} ${institution.city}`
-      .toLowerCase()
-      .includes(normalizedSearch);
-  });
+function InstitutionsView({ data, search, setSearch }) {
+  const catalog = useMemo(() => buildCatalog(data), [data]);
+  const { schools, results } = searchCatalog(data.institutions, catalog, search);
+  const count = search.trim() ? results.length : catalog.length;
+  const clear = () => setSearch('');
 
   return (
     <>
-      <div className="mb-8 text-center">
-        <h1 className="font-heading text-4xl font-black text-slate-950">Choisir un établissement</h1>
-        <p className="mx-auto mt-3 max-w-2xl text-base text-slate-500">
-          Explore les filières, semestres, modules et ressources publiées par Shyrmex.
+      <div className="mx-auto mb-6 max-w-2xl text-center">
+        <h1 className="font-heading text-3xl font-black text-slate-950 sm:text-4xl">Trouve ton module</h1>
+        <p className="mt-2 text-sm text-slate-600 sm:text-base">
+          Recherche un module ou choisis ton établissement.
+        </p>
+        <div className="mt-5 flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 shadow-sm focus-within:ring-2 focus-within:ring-blue-600">
+          <Search size={19} className="shrink-0 text-blue-700" aria-hidden="true" />
+          <input
+            value={search}
+            onChange={event => setSearch(event.target.value)}
+            onKeyDown={event => { if (event.key === 'Escape') clear(); }}
+            aria-label="Module, établissement ou ville"
+            placeholder="Module, école ou ville"
+            className="min-w-0 flex-1 bg-transparent py-4 text-base text-slate-900 outline-none placeholder:text-slate-500"
+          />
+          {search && (
+            <button onClick={clear} className="min-h-11 text-sm font-bold text-blue-700">Effacer</button>
+          )}
+        </div>
+        <p role="status" className="mt-3 text-sm font-semibold text-slate-600">
+          {count} module{count !== 1 ? 's' : ''}
+          {schools.length > 0 && <> · {schools.length} établissement{schools.length !== 1 ? 's' : ''}</>}
         </p>
       </div>
 
-      <div className="mb-7 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-        <Search size={18} className="text-slate-400" />
-        <input
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Rechercher par établissement ou ville"
-          className="w-full bg-transparent text-sm font-semibold text-slate-700 outline-none placeholder:text-slate-400"
-        />
-      </div>
-
-      {visibleInstitutions.length === 0 ? (
+      {!schools.length && !results.length && (
         <EmptyState
-          title="Aucun établissement publié"
-          description="Publie d'abord un établissement depuis l'administration pour l'afficher ici."
+          title={search.trim() ? 'Aucun résultat' : 'Catalogue en préparation'}
+          description={search.trim() ? 'Essaie un autre mot, le nom de ton école ou ta ville.' : 'Les modules seront disponibles ici.'}
+          action={search.trim() && <button onClick={clear} className="font-bold text-blue-700">Voir les établissements</button>}
         />
-      ) : (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-          {visibleInstitutions.map((institution) => (
-            <InstitutionCard
-              key={institution.id}
-              institution={institution}
-              programsCount={programs.filter((program) => program.institutionId === institution.id).length}
-            />
-          ))}
-        </div>
+      )}
+      {results.length > 0 && (
+        <section className="mb-8">
+          <h2 className="mb-3 text-xl font-black text-slate-900">Modules</h2>
+          <div className="grid gap-3 md:grid-cols-2">
+            {results.map(({ path, school, program, semester, item }) => (
+              <Link key={path} to={path}
+                className="flex min-w-0 items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-600">
+                <div className="min-w-0 break-words">
+                  <p className="text-sm font-bold text-blue-700">{school.name} · {semester.name}</p>
+                  <h3 className="my-1 text-lg font-black text-slate-950">{item.name}</h3>
+                  <p className="text-sm text-slate-600">{program.name}</p>
+                </div>
+                <ChevronRight className="shrink-0 text-blue-700" aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+      {schools.length > 0 && (
+        <section>
+          <h2 className="mb-3 text-xl font-black text-slate-900">Établissements</h2>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            {schools.map(institution => (
+              <InstitutionCard
+                key={institution.id}
+                institution={institution}
+                programsCount={data.programs.filter(program => program.institutionId === institution.id).length}
+                modulesCount={catalog.filter(entry => entry.school.id === institution.id).length}
+              />
+            ))}
+          </div>
+        </section>
       )}
     </>
   );
@@ -742,6 +773,7 @@ function ModuleView({ institution, program, semester, moduleItem, resources }) {
 export default function LearnPage({ resources }) {
   const { institutionSlug, programSlug, semesterSlug, moduleSlug } = useParams();
   const { data, loading, error, refetch } = useAcademicTree();
+  const [search, setSearch] = useState('');
   const institution = data.institutions.find((item) => item.slug === institutionSlug);
   const programs = sortByOrder(data.programs.filter((program) => program.institutionId === institution?.id));
   const selectedProgram =
@@ -783,7 +815,7 @@ export default function LearnPage({ resources }) {
   let content = null;
 
   if (!institutionSlug) {
-    content = <InstitutionsView institutions={data.institutions} programs={data.programs} />;
+    content = <InstitutionsView data={data} search={search} setSearch={setSearch} />;
   } else if (!institution) {
     content = (
       <EmptyState

@@ -75,7 +75,8 @@ function FileLink({ entry, children, className }) {
 
 export function StudyDashboard({ catalog, resources }) {
   const { state } = useStudy();
-  const { last, saved } = resolveStudy(state, catalog, resources, isResourceLinkedToModule);
+  const { last: recent, saved } = resolveStudy(state, catalog, resources, isResourceLinkedToModule);
+  const last = state.preferences?.hideResume ? null : recent;
   const [expanded, setExpanded] = useState(false);
   return (
     <section aria-label="Mon espace" className="mb-8">

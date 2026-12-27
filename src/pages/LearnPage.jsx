@@ -1,7 +1,9 @@
+import StudentProfile, { SemesterLink } from '../components/StudentProfile';
+import { UserRound } from 'lucide-react';
 import { SaveResource, StudentSpace, StudyDashboard, useStudy } from '../components/StudentSpace';
 import { useEffect, useMemo, useState } from 'react';
 import { buildCatalog, searchCatalog } from '../utils/moduleSearch.mjs';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   ArrowLeft,
@@ -134,7 +136,7 @@ function Header({ canGoBack }) {
           ) : null}
           <Link to="/" className="flex items-center gap-2">
             <BrandLogo className="h-9 w-9" alt="Shyrmex" />
-            <span className="font-heading text-lg font-black tracking-tight">Shyrmex Learn</span>
+            <span className="font-heading text-base font-black tracking-tight sm:text-lg">Shyrmex<span className="hidden sm:inline"> Learn</span></span>
           </Link>
         </div>
 
@@ -142,6 +144,10 @@ function Header({ canGoBack }) {
           <span className="hidden text-sm font-semibold text-slate-600 sm:block">
             {user?.firstName ? `Bonjour ${user.firstName}` : 'Espace étudiant'}
           </span>
+          <Link to="/learn?view=profile" aria-label="Profil et paramètres"
+            className="inline-flex min-h-10 min-w-10 items-center justify-center gap-2 rounded-full bg-blue-50 px-2 text-sm font-bold text-blue-800 hover:bg-blue-100 sm:px-4">
+            <UserRound size={17} /><span className="hidden sm:inline">Mon profil</span>
+          </Link>
           <UserButton afterSignOutUrl="/" />
         </div>
       </div>
@@ -460,6 +466,7 @@ function InstitutionsView({ data, resources }) {
         </p>
       </div>
 
+      {!search.trim() && <SemesterLink catalog={catalog} />}
       {!search.trim() && <StudyDashboard catalog={catalog} resources={resources} />}
 
       {!schools.length && !results.length && (
@@ -650,7 +657,8 @@ function ModuleView({ institution, program, semester, moduleItem, resources }) {
   const [selectedCategory, setSelectedCategory] = useState(null);
   const completedIds = useMemo(() => new Set(state.done), [state.done]);
 
-  const [unfinishedOnly, setUnfinishedOnly] = useState(false);
+  const [filterOverride, setUnfinishedOnly] = useState(null);
+  const unfinishedOnly = filterOverride ?? Boolean(state.preferences?.unfinishedOnly);
   const moduleResources = useMemo(() => {
     const scope = { institution, program, semester };
     return resources.filter(resource => isResourceLinkedToModule(resource, moduleItem, scope));
@@ -768,6 +776,9 @@ function ModuleView({ institution, program, semester, moduleItem, resources }) {
 
 export default function LearnPage({ resources }) {
   const { institutionSlug, programSlug, semesterSlug, moduleSlug } = useParams();
+  const [params] = useSearchParams();
+  const profile = !institutionSlug && params.get('view') === 'profile';
+  useEffect(() => { if (!institutionSlug) window.scrollTo(0, 0); }, [profile, institutionSlug]);
   const { data, loading, error, refetch } = useAcademicTree();
   const institution = data.institutions.find((item) => item.slug === institutionSlug);
   const programs = sortByOrder(data.programs.filter((program) => program.institutionId === institution?.id));
@@ -809,7 +820,9 @@ export default function LearnPage({ resources }) {
 
   let content = null;
 
-  if (!institutionSlug) {
+  if (profile) {
+    content = <StudentProfile data={data} />;
+  } else if (!institutionSlug) {
     content = <InstitutionsView data={data} resources={resources} />;
   } else if (!institution) {
     content = (
@@ -826,7 +839,7 @@ export default function LearnPage({ resources }) {
   } else if (moduleSlug) {
     content =
       selectedProgram && semester && moduleItem ? (
-        <ModuleView
+        <ModuleView key={moduleItem.id}
           institution={institution}
           program={selectedProgram}
           semester={semester}

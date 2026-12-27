@@ -12,7 +12,7 @@ export function readCache(raw) {
       .map(({ resourceId, moduleId }) => ({
         id: 'initial:' + resourceId, change: { kind: 'saved', resourceId, moduleId, active: true },
       }));
-  return { ...state, done, pending };
+  return { ...state, done, pending, preferences: data?.preferences || {} };
 }
 
 export function enqueue(state, changes, id = () => crypto.randomUUID()) {
@@ -25,6 +25,9 @@ export function enqueue(state, changes, id = () => crypto.randomUUID()) {
 }
 
 export function studyAction(state, action) {
+  if (action.type === 'settings') {
+    return enqueue(state, Object.entries(action.patch).map(([key, value]) => ({ kind: 'preference', key, value })));
+  }
   const { resourceId, moduleId } = action;
   if (action.type === 'done') {
     return enqueue(state, [{ kind: 'done', resourceId, active: !state.done.includes(resourceId) }]);

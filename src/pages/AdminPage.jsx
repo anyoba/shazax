@@ -1,3 +1,4 @@
+import AdminOverview from '../components/admin/AdminOverview';
 import { getAuthHeaders, parseApiResponse } from '../services/apiClient.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
@@ -112,22 +113,6 @@ function getStats(visits, resources, emails) {
   };
 }
 
-function StatCard({ icon, label, value }) {
-  return (
-    <div className="group relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.06] p-5 shadow-[0_24px_60px_rgba(0,0,0,0.22)] transition hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.08]">
-      <div className="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.7),transparent)] opacity-35" />
-      <div className="mb-5 flex items-center justify-between">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/20 text-primary shadow-[0_16px_35px_rgba(139,92,246,0.22)]">
-          {icon}
-        </div>
-        <div className="h-2 w-2 rounded-full bg-blue-300/80 shadow-[0_0_18px_rgba(147,197,253,0.9)]" />
-      </div>
-      <div className="text-3xl font-black tracking-tight text-white">{value}</div>
-      <div className="mt-1 text-sm font-medium text-white/48">{label}</div>
-    </div>
-  );
-}
-
 export default function AdminPage({ onAddResource, onDeleteResource, onRestoreResource, onUpdateResource }) {
   const { signOut } = useClerk();
   const { getToken } = useAuth();
@@ -166,6 +151,7 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
   });
   const canViewPrivateFeeds = role === USER_ROLES.OWNER;
   const [waitlistCount, setWaitlistCount] = useState(null);
+  const [refreshCount, setRefreshCount] = useState(0);
   const canViewAdminData = [USER_ROLES.ADMIN, USER_ROLES.OWNER].includes(role);
   const canManageResources = [USER_ROLES.EDITOR, USER_ROLES.ADMIN, USER_ROLES.OWNER].includes(role);
   const canAccessInstitutions = [
@@ -179,22 +165,22 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
 
     if (canViewAdminData) {
       nextTabs.push(
-        ['analytics', 'Dashboard', Activity],
+        ['analytics', 'Tableau de bord', Activity],
         ...(canViewPrivateFeeds ? [
-          ['analytics-live', 'Live Analytics', Globe],
-          ['emails', 'Emails & Contact', Mail],
+          ['analytics-live', 'Visites en direct', Globe],
+          ['emails', 'Contacts', Mail],
         ] : []),
-        ['users', 'Users', Users],
+        ['users', 'Utilisateurs', Users],
       );
     }
 
     if (canAccessInstitutions) {
-      nextTabs.push(['institutions', 'Etablissements', Building2]);
-      nextTabs.push(['academic-structure', 'Manage Resources', Layers]);
+      nextTabs.push(['institutions', 'Établissements', Building2]);
+      nextTabs.push(['academic-structure', 'Structure académique', Layers]);
     }
 
     if (canManageResources) {
-      nextTabs.push(['resources', 'Resources', BookOpen]);
+      nextTabs.push(['resources', 'Ressources', BookOpen]);
     }
 
     return nextTabs;
@@ -273,7 +259,7 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
     }
     loadCount().catch(() => { if (!signal.aborted) setWaitlistCount(null); });
     return () => controller.abort();
-  }, [activeTab, canViewPrivateFeeds, getToken]);
+  }, [activeTab, canViewPrivateFeeds, getToken, refreshCount]);
 
   useEffect(() => {
     if (!canViewPrivateFeeds) {
@@ -345,7 +331,10 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
     let cancelled = false;
     getAdminDashboard(getToken)
       .then((body) => {
-        if (!cancelled) setAdminStats(body.stats || null);
+        if (!cancelled) {
+          setAdminStats(body.stats || null);
+          setLastRefresh(new Date());
+        }
       })
       .catch((error) => {
         if (!cancelled) setFirestoreError(error?.message || 'Unable to load admin stats.');
@@ -366,12 +355,13 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
 
   async function refreshDashboard() {
     setLoading(true);
-    setVisits(recordVisit());
-    setLastRefresh(new Date());
+    if (activeTab === 'analytics') setRefreshCount(value => value + 1);
+    setFirestoreError(null);
     try {
       if (canViewAdminData) {
         const body = await getAdminDashboard(getToken);
         setAdminStats(body.stats || null);
+        setLastRefresh(new Date());
         if (activeTab === 'users') {
           await loadAdminUsers();
         }
@@ -483,57 +473,22 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
       onSignOut={() => signOut({ redirectUrl: '/' })}
       role={role}
       tabs={tabs}
-      lastRefresh={lastRefresh}
+      lastRefresh={activeTab === 'analytics' ? lastRefresh : null}
     >
         {firestoreError ? (
           <div className="mb-6 rounded-2xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
             {firestoreError}
           </div>
         ) : null}
-        {canViewAdminData && activeTab === 'analytics' ? (
-          <div className="space-y-6">
-            <h2 className="text-xl font-bold">Dashboard</h2>
-            <div className="grid gap-6 xl:grid-cols-2">
-              <section className="space-y-4">
-                <div>
-                  <h3 className="flex items-center gap-2 text-lg font-black text-white">
-                    <Building2 size={19} />
-                    Universities
-                  </h3>
-                  <p className="mt-1 text-sm text-white/40">Etablissements, structure Learn et ressources.</p>
-                </div>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <StatCard icon={<Building2 size={18} />} label="Etablissements" value={adminStats?.totalInstitutions ?? 0} />
-                  <StatCard icon={<CheckCircle size={18} />} label="Etablissements publies" value={adminStats?.publishedInstitutions ?? 0} />
-                  <StatCard icon={<Layers size={18} />} label="Filieres" value={adminStats?.totalPrograms ?? 0} />
-                  <StatCard icon={<BookOpen size={18} />} label="Modules" value={adminStats?.totalModules ?? 0} />
-                  <StatCard icon={<BookOpen size={18} />} label="Ressources actives" value={adminStats?.publishedResources ?? 0} />
-                  <StatCard icon={<Trash2 size={18} />} label="Corbeille ressources" value={adminStats?.trashedResources ?? 0} />
-                </div>
-              </section>
+        {canViewAdminData && activeTab === 'analytics' && (
+        <AdminOverview stats={adminStats} failed={Boolean(firestoreError)} waitlist={waitlistCount}
+          tabs={tabs} onChange={tab => {
+            setActiveTab(tab);
+            window.scrollTo(0, 0);
+          }} />
+      )}
 
-              <section className="space-y-4">
-                <div>
-                  <h3 className="flex items-center gap-2 text-lg font-black text-white">
-                    <Activity size={19} />
-                    Concours
-                  </h3>
-                  <p className="mt-1 text-sm text-white/40">Concours, questions, tentatives et utilisateurs.</p>
-                </div>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <StatCard icon={<BookOpen size={18} />} label="Total concours" value={adminStats?.totalConcours ?? 0} />
-                  <StatCard icon={<Layers size={18} />} label="Total questions" value={adminStats?.totalQuestions ?? 0} />
-                  <StatCard icon={<Eye size={18} />} label="Total attempts" value={adminStats?.totalAttempts ?? 0} />
-                  <StatCard icon={<CheckCircle size={18} />} label="Average score" value={(adminStats?.averageScore ?? 0) + '%'} />
-                  <StatCard icon={<Users size={18} />} label="Total users" value={adminStats?.totalUsers ?? 0} />
-                  {canViewPrivateFeeds && <StatCard icon={<Mail size={18} />} label="Waitlist Emails" value={waitlistCount ?? "—"} />}
-                </div>
-              </section>
-            </div>
-          </div>
-        ) : null}
-
-        {canViewPrivateFeeds && activeTab === 'analytics-live' ? (
+      {canViewPrivateFeeds && activeTab === 'analytics-live' ? (
           <div className="space-y-6">
             <h2 className="text-xl font-bold">Real-time Visitor Analytics</h2>
             <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/5">

@@ -1,6 +1,6 @@
-export default function BrandLogo({ className = 'h-10 w-10', alt = 'Shazax' }) {
+export default function BrandLogo({ className = 'h-10 w-10', alt = 'Shyrmex' }) {
   return (
-    <span className={`inline-flex shrink-0 items-center justify-center overflow-hidden bg-transparent ${className}`}>
+    <span className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#2e43e8] ${className}`}>
       <img
         src="/he.png"
         alt={alt}

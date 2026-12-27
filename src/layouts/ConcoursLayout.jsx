@@ -11,7 +11,7 @@ export default function ConcoursLayout({ children }) {
   return (
     <div className="min-h-screen bg-[#f0f1fa] text-black">
       <ConcoursMobileHeader onOpen={() => setMobileOpen(true)} />
-      <MobileDrawer open={mobileOpen} onClose={() => setMobileOpen(false)} title="Shazax Concours">
+      <MobileDrawer open={mobileOpen} onClose={() => setMobileOpen(false)} title="Shyrmex Concours">
         <ConcoursSidebar collapsed={false} onNavigate={() => setMobileOpen(false)} />
       </MobileDrawer>
 

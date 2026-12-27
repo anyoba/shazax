@@ -115,7 +115,7 @@ export default function AuthPage() {
                       className="h-full w-full object-contain mix-blend-screen"
                     />
                   </span>
-                  <span className="text-sm font-black tracking-tight text-white drop-shadow">Shazax Learn</span>
+                  <span className="text-sm font-black tracking-tight text-white drop-shadow">Shyrmex Learn</span>
                 </motion.div>
               </div>
 
@@ -158,7 +158,7 @@ export default function AuthPage() {
                   </h1>
                   <p className="mx-auto mt-3 max-w-sm text-sm font-semibold leading-6 text-white/90 drop-shadow">
                     {isSignUp
-                      ? 'Join Shazax and keep your resources, progress and dashboard in one place.'
+                      ? 'Join Shyrmex and keep your resources, progress and dashboard in one place.'
                       : 'Sign in to continue your study session.'}
                   </p>
                 </div>

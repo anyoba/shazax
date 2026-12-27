@@ -26,7 +26,7 @@ export default function TermsPage() {
           <p className="mb-3 text-sm font-black uppercase tracking-[0.22em] text-primary">Conditions</p>
           <h1 className="font-heading text-4xl font-black tracking-tight md:text-5xl">Conditions d'utilisation</h1>
           <p className="mt-5 max-w-2xl text-base font-medium leading-7 text-slate-600">
-            Ces conditions definissent les regles applicables a l'acces et a l'utilisation de Shazaxx.
+            Ces conditions definissent les regles applicables a l'acces et a l'utilisation de Shyrmex.
           </p>
           <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-600">
             Derniere mise a jour: {lastUpdated}

@@ -141,8 +141,8 @@ function Header({ canGoBack }) {
             </button>
           ) : null}
           <Link to="/" className="flex items-center gap-2">
-            <BrandLogo className="h-9 w-9 rounded-xl" alt="Shazax" />
-            <span className="font-heading text-lg font-black tracking-tight">Shazax Learn</span>
+            <BrandLogo className="h-9 w-9 rounded-xl" alt="Shyrmex" />
+            <span className="font-heading text-lg font-black tracking-tight">Shyrmex Learn</span>
           </Link>
         </div>
 
@@ -441,7 +441,7 @@ function InstitutionsView({ institutions, programs }) {
       <div className="mb-8 text-center">
         <h1 className="font-heading text-4xl font-black text-slate-950">Choisir un établissement</h1>
         <p className="mx-auto mt-3 max-w-2xl text-base text-slate-500">
-          Explore les filières, semestres, modules et ressources publiées par Shazax.
+          Explore les filières, semestres, modules et ressources publiées par Shyrmex.
         </p>
       </div>
 

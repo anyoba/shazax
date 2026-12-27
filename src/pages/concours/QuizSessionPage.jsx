@@ -151,7 +151,7 @@ export default function QuizSessionPage() {
       <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 py-5 sm:px-6">
         <header className="mx-auto w-full max-w-3xl pt-12 text-center sm:pt-4">
           <p className="text-xs font-black uppercase tracking-[0.18em] text-white/75">{attempt.concoursName}</p>
-          <h1 className="mt-2 text-3xl font-black text-white drop-shadow sm:text-4xl">Examen Shazaxx</h1>
+          <h1 className="mt-2 text-3xl font-black text-white drop-shadow sm:text-4xl">Examen Shyrmex</h1>
           <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs font-black uppercase text-white/80">
             <span className="rounded-full bg-white/16 px-3 py-1 backdrop-blur">{answeredCount}/{questions.length} repondues</span>
             <span className="inline-flex items-center gap-1 rounded-full bg-white/16 px-3 py-1 backdrop-blur"><Clock size={14} />{formatClock(remainingSeconds)}</span>

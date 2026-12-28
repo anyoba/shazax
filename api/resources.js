@@ -1,3 +1,4 @@
+import { cachePublicCatalog, learnResource } from '../server/_lib/publicCatalog.js';
 import { randomUUID } from 'node:crypto';
 import { USER_ROLES } from '../server/_lib/serverConstants.js';
 import {
@@ -82,6 +83,10 @@ async function listResources(req, res) {
 
   const resources = snapshot.docs.map(serializeResource).filter(isPublicResource);
 
+  if (getQueryValue(req.query?.view) === 'learn') {
+    cachePublicCatalog(res);
+    return sendJson(res, 200, { resources: resources.map(learnResource) });
+  }
   return sendJson(res, 200, { resources });
 }
 

@@ -21,6 +21,7 @@ export const submitAttempt = (attemptId, getToken, { expired = false } = {}) => 
 export const getAttemptResults = (attemptId, getToken) => concoursRequest('results', { query: { id: attemptId }, getToken });
 export const getConcoursProgress = (getToken) => concoursRequest('progress', { getToken });
 
+export const getAdminOverview = (getToken) => concoursRequest('admin-dashboard', { getToken, query: { view: 'overview' } });
 export const getAdminDashboard = (getToken) => concoursRequest('admin-dashboard', { getToken });
 export const getAdminUsers = (getToken) => concoursRequest('admin-users', { getToken });
 export const updateAdminUserRole = (payload, getToken) => concoursRequest('admin-user-role', { method: 'PATCH', body: payload, getToken });

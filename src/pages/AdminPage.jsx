@@ -31,7 +31,7 @@ import { USER_ROLES } from '../constants/roles.js';
 import { useUserRole } from '../hooks/useUserRole.js';
 import { useResources } from '../hooks/useResources.js';
 import { getFirestoreErrorMessage } from '../utils/firebaseErrors.js';
-import { getAdminDashboard, getAdminUsers, updateAdminUserRole } from '../services/concoursApi.js';
+import { getAdminOverview, getAdminUsers, updateAdminUserRole } from '../services/concoursApi.js';
 
 const MODULES = [
   { id: 'Thermodynamics', label: 'Thermodynamics' },
@@ -52,7 +52,7 @@ const VISITS_KEY = 'admin_dashboard_visits';
 const FORMSPREE_ID = 'mjgjpnbb'; // Replace with your Formspree ID
 
 
-const USERS_REFRESH_INTERVAL_MS = 8000;
+
 
 function readJson(key, fallback) {
   try {
@@ -279,7 +279,7 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
       }
       lastEmailCountRef.current = newEmails.length;
     }, error => { setEmails([]); handleFirestoreError(error); });
-  }, [activeTab, canViewPrivateFeeds, getToken]);
+  }, [activeTab, canViewPrivateFeeds, getToken, refreshCount]);
 
   useEffect(() => {
     if (!canViewPrivateFeeds) { setFirebaseAnalytics([]); return undefined; }
@@ -288,7 +288,7 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
       setFirebaseAnalytics([]);
       handleFirestoreError(error);
     });
-  }, [activeTab, canViewPrivateFeeds, getToken]);
+  }, [activeTab, canViewPrivateFeeds, getToken, refreshCount]);
 
   useEffect(() => {
     if (!canViewAdminData) {
@@ -309,16 +309,7 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
         }
       });
 
-    const intervalId = window.setInterval(() => {
-      loadAdminUsers().catch((error) => {
-        if (!cancelled) setFirestoreError(error?.message || 'Unable to refresh users.');
-      });
-    }, USERS_REFRESH_INTERVAL_MS);
-
-    return () => {
-      cancelled = true;
-      window.clearInterval(intervalId);
-    };
+    return () => { cancelled = true; };
   }, [activeTab, canViewAdminData, loadAdminUsers]);
 
   const stats = useMemo(
@@ -329,7 +320,7 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
   useEffect(() => {
     if (!canViewAdminData || activeTab !== 'analytics') return undefined;
     let cancelled = false;
-    getAdminDashboard(getToken)
+    getAdminOverview(getToken)
       .then((body) => {
         if (!cancelled) {
           setAdminStats(body.stats || null);
@@ -355,19 +346,19 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
 
   async function refreshDashboard() {
     setLoading(true);
-    if (activeTab === 'analytics') setRefreshCount(value => value + 1);
-    setFirestoreError(null);
+    setFirestoreError('');
     try {
-      if (canViewAdminData) {
-        const body = await getAdminDashboard(getToken);
+      if (canViewAdminData && activeTab === 'analytics') {
+        setRefreshCount(value => value + 1);
+        const body = await getAdminOverview(getToken);
         setAdminStats(body.stats || null);
         setLastRefresh(new Date());
-        if (activeTab === 'users') {
-          await loadAdminUsers();
-        }
-        if (activeTab === 'resources') {
-          await refetchResources();
-        }
+      } else if (activeTab === 'users' && canViewAdminData) {
+        await loadAdminUsers({ showLoading: true });
+      } else if (activeTab === 'resources' && canManageResources) {
+        await refetchResources();
+      } else if (canViewPrivateFeeds && ['analytics-live', 'emails'].includes(activeTab)) {
+        setRefreshCount(value => value + 1);
       }
     } catch (error) {
       setFirestoreError(error?.message || 'Unable to refresh dashboard.');
@@ -631,9 +622,9 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
           <div className="space-y-6">
             <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
               <div>
-                <h2 className="text-xl font-bold">Registered Users</h2>
+                <h2 className="text-xl font-bold">Utilisateurs inscrits</h2>
                 <p className="mt-1 text-sm text-white/40">
-                  Latest visitors first. Auto-refresh every {USERS_REFRESH_INTERVAL_MS / 1000}s.
+                  Dernières visites en premier. Utilise « Actualiser » pour mettre à jour la liste.
                 </p>
               </div>
               <div className="flex shrink-0 items-center justify-center gap-5 self-center rounded-2xl border border-white/10 bg-black/25 px-6 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]" role="status" aria-label="User totals">
@@ -647,7 +638,7 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
                     <span aria-hidden="true" className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.95)] motion-safe:animate-pulse" />
                     {userCounts?.onlineUsers ?? '—'}
                   </div>
-                  <div className="mt-1 text-[10px] font-semibold uppercase tracking-widest text-emerald-300/70">Online now</div>
+                  <div className="mt-1 text-[10px] font-semibold uppercase tracking-widest text-emerald-300/70">En ligne au relevé</div>
                 </div>
               </div>
               <div className="grid gap-3 md:grid-cols-[1fr_12rem]">
@@ -903,7 +894,7 @@ function watchFeed(action, getToken, success, failure) {
   let timer;
   async function poll() {
     try {
-      if (document.hidden) return;
+      if (document.hidden && action === 'visits') return;
       const headers = await getAuthHeaders(getToken);
       const response = await fetch('/api/users?action=' + action, { headers, signal, cache: 'no-store' });
       const body = await parseApiResponse(response);
@@ -911,7 +902,7 @@ function watchFeed(action, getToken, success, failure) {
     } catch (error) {
       if (!signal.aborted) failure(error);
     } finally {
-      if (!signal.aborted) timer = window.setTimeout(poll, action === 'visits' ? 60000 : 180000);
+      if (!signal.aborted && action === 'visits') timer = window.setTimeout(poll, 120000);
     }
   }
   poll();

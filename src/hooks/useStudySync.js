@@ -69,7 +69,7 @@ export function useStudySync(account, userId) {
             ? AbortSignal.any([controller.signal, AbortSignal.timeout(20000)])
             : controller.signal, cache: 'no-store', credentials: 'omit',
         });
-        if (!response.ok) throw new Error('Sync failed');
+        if (!response.ok) throw new Error(response.status === 503 ? 'Unavailable' : 'Sync failed');
         const remote = await response.json();
         if (closed) return;
         const next = reconcile(load(), remote, sent);
@@ -88,12 +88,12 @@ export function useStudySync(account, userId) {
         if (navigator.locks) await navigator.locks.request(account, exchange);
         else await exchange();
         if (!closed) setStatus('ok');
-      } catch {
+      } catch (error) {
         if (!closed) {
           setStatus('offline');
           retry = setTimeout(() => {
             if (document.visibilityState === 'visible') run();
-          }, 60000);
+          }, error?.message === 'Unavailable' ? 300000 : 60000);
         }
       } finally {
         busy = false;

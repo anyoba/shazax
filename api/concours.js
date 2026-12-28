@@ -1,3 +1,4 @@
+import { readOverview } from '../server/_lib/readOverview.js';
 import { randomUUID } from 'node:crypto';
 import { ACADEMIC_ADMIN_READ_ROLES, ACADEMIC_CONTENT_WRITE_ROLES, ACADEMIC_PUBLISH_ROLES, USER_ROLES } from '../server/_lib/serverConstants.js';
 import { HttpError, requireAuthenticatedUser, requireRole, sendError, sendJson } from '../server/_lib/auth.js';
@@ -542,6 +543,10 @@ async function progress(req, res) {
 async function adminDashboard(req, res) {
   await requireRole(req, ADMIN_READ_ROLES);
   const db = getAdminDb();
+  if (q(req.query?.view) === 'overview') {
+    res.setHeader('Cache-Control', 'private, no-store');
+    return sendJson(res, 200, { stats: await readOverview(db) });
+  }
   const [
     users,
     concours,

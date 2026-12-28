@@ -24,8 +24,8 @@ async function submit(db, userId, issue) {
     if (used >= dailyLimit) throw new HttpError(429, 'Limite quotidienne atteinte. Réessaie demain.');
     const previous = (await tx.get(ref)).data();
     if (previous?.status === 'open') return { duplicate: true };
-    const module = (await tx.get(db.collection('modules').doc(moduleId))).data();
-    if (module?.status !== ACADEMIC_STATUSES.PUBLISHED || module.isDeleted) {
+    const module = reason === 'general' ? null : (await tx.get(db.collection('modules').doc(moduleId))).data();
+    if (reason !== 'general' && (module?.status !== ACADEMIC_STATUSES.PUBLISHED || module.isDeleted)) {
       throw new HttpError(404, 'Ce module est indisponible.');
     }
     let title = '';
@@ -37,7 +37,7 @@ async function submit(db, userId, issue) {
       title = String(file.title || file.fileName || resourceId).slice(0, 240);
     }
     tx.set(ref, {
-      ...issue, title, moduleName: String(module.name || moduleId).slice(0, 160),
+      ...issue, title, moduleName: String(module?.name || moduleId || 'Shyrmex Learn').slice(0, 160),
       status: 'open', createdAt: now, version: (previous?.version || 0) + 1,
       queueKey: queueKey('open', now, id),
     });

@@ -1,6 +1,5 @@
 import ReportIssue from '../components/ReportIssue';
 import StudentProfile, { SemesterLink } from '../components/StudentProfile';
-import { UserRound } from 'lucide-react';
 import { SaveResource, StudentSpace, StudyDashboard, useStudy } from '../components/StudentSpace';
 import { useEffect, useMemo, useState } from 'react';
 import { buildCatalog, searchCatalog } from '../utils/moduleSearch.mjs';
@@ -27,7 +26,7 @@ import {
   RefreshCw,
   Search,
 } from 'lucide-react';
-import { useUser, UserButton } from '@clerk/clerk-react';
+import { useUser } from '@clerk/clerk-react';
 import { RESOURCE_CATEGORIES } from '../constants/academic';
 import { useAcademicTree } from '../hooks/useAcademicTree';
 import {
@@ -117,14 +116,25 @@ function Breadcrumbs({ items }) {
   );
 }
 
+function LearnFooter() {
+  const { user } = useUser();
+  const name = user?.firstName?.trim().split(/[\s_]+/)[0];
+  return <footer className="mx-auto w-full max-w-6xl px-5 pb-24">
+    <p className="border-t border-slate-200 pt-5 text-sm font-semibold text-slate-600">
+      {name ? 'Bonjour ' + name : 'Espace étudiant'}
+    </p>
+    <ReportIssue general />
+  </footer>;
+}
+
 function Header({ canGoBack }) {
   const navigate = useNavigate();
   const { user } = useUser();
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/85 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-        <div className="flex items-center gap-3">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-3 sm:px-5">
+        <div className="flex items-center gap-1 sm:gap-3">
           {canGoBack ? (
             <button
               type="button"
@@ -137,20 +147,16 @@ function Header({ canGoBack }) {
           ) : null}
           <Link to="/" className="flex items-center gap-2">
             <BrandLogo className="h-9 w-9" alt="Shyrmex" />
-            <span className="font-heading text-base font-black tracking-tight sm:text-lg">Shyrmex<span className="hidden sm:inline"> Learn</span></span>
+            <span className="hidden min-[370px]:inline font-heading text-base font-black tracking-tight sm:text-lg">Shyrmex<span className="hidden sm:inline"> Learn</span></span>
           </Link>
         </div>
 
-        <div className="flex items-center gap-3">
-          <span className="hidden text-sm font-semibold text-slate-600 sm:block">
-            {user?.firstName ? `Bonjour ${user.firstName}` : 'Espace étudiant'}
-          </span>
-          <Link to="/learn?view=profile" aria-label="Profil et paramètres"
-            className="inline-flex min-h-10 min-w-10 items-center justify-center gap-2 rounded-full bg-blue-50 px-2 text-sm font-bold text-blue-800 hover:bg-blue-100 sm:px-4">
-            <UserRound size={17} /><span className="hidden sm:inline">Mon profil</span>
-          </Link>
-          <UserButton afterSignOutUrl="/" />
-        </div>
+        <Link to="/learn?view=profile" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-blue-50 pl-1.5 pr-3 text-sm font-bold text-blue-800 transition hover:bg-blue-100 focus-visible:ring-2 focus-visible:ring-blue-600">
+          {user?.imageUrl
+            ? <img src={user.imageUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
+            : <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-full bg-blue-700 text-white">{user?.firstName?.[0] || 'S'}</span>}
+          Mon profil
+        </Link>
       </div>
     </header>
   );
@@ -801,22 +807,24 @@ export default function LearnPage({ resources }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#f4f6fb]">
+      <div className="flex min-h-screen flex-col bg-[#f4f6fb]">
         <Header canGoBack={Boolean(institutionSlug)} />
-        <main className="mx-auto max-w-6xl px-5 py-12">
+        <main className="mx-auto w-full flex-1 max-w-6xl px-5 py-12">
           <LoadingState />
         </main>
+      <LearnFooter />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen bg-[#f4f6fb]">
+      <div className="flex min-h-screen flex-col bg-[#f4f6fb]">
         <Header canGoBack={Boolean(institutionSlug)} />
-        <main className="mx-auto max-w-6xl px-5 py-12">
+        <main className="mx-auto w-full flex-1 max-w-6xl px-5 py-12">
           <ErrorState message={error} onRetry={refetch} />
         </main>
+      <LearnFooter />
       </div>
     );
   }
@@ -899,11 +907,12 @@ export default function LearnPage({ resources }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#f4f6fb]">
+    <div className="flex min-h-screen flex-col bg-[#f4f6fb]">
       <Header canGoBack={Boolean(institutionSlug)} />
-      <main className="mx-auto max-w-6xl px-5 py-8">
+      <main className="mx-auto w-full flex-1 max-w-6xl px-5 py-8">
         <StudentSpace>{content}</StudentSpace>
       </main>
+      <LearnFooter />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 export const reasons = {
+  general: 'Problème sur Learn',
   broken: 'Lien ou PDF inaccessible',
   content: 'Erreur dans le document ou le corrigé',
   category: 'Mauvais module ou classement',
@@ -19,8 +20,10 @@ export function parseIssue(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
   if (Object.keys(input).some(key => !['moduleId', 'resourceId', 'reason', 'note'].includes(key))) return null;
   const { moduleId, resourceId, reason, note } = input;
-  if (!validId(moduleId) || typeof reason !== 'string' || !Object.hasOwn(reasons, reason)) return null;
-  if (reason === 'missing' ? resourceId !== null : !validId(resourceId)) return null;
+  if (typeof reason !== 'string' || !Object.hasOwn(reasons, reason)) return null;
+  if (reason === 'general') {
+    if (moduleId !== null || resourceId !== null) return null;
+  } else if (!validId(moduleId) || (reason === 'missing' ? resourceId !== null : !validId(resourceId))) return null;
   if (typeof note !== 'string' || note.length > noteLimit || (!note.trim() && reason !== 'broken')) return null;
   return { moduleId, resourceId, reason, note: note.trim() };
 }

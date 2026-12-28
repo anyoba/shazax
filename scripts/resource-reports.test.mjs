@@ -30,3 +30,11 @@ test('review decisions require a known status and positive version', () => {
     assert.equal(validDecision({ ...decision, ...change }), false);
   }
 });
+
+test('general Learn reports require details and no resource or module', () => {
+  const issue = { moduleId: null, resourceId: null, reason: 'general', note: ' Navigation ' };
+  assert.equal(parseIssue(issue).note, 'Navigation');
+  for (const change of [{ note: ' ' }, { resourceId: 'file' }, { moduleId: 'm' }, { reason: 'broken' }, { reason: 'missing' }]) {
+    assert.equal(parseIssue({ ...issue, ...change }), null);
+  }
+});

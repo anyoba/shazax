@@ -40,7 +40,7 @@ export function SemesterLink({ catalog }) {
 
 export default function StudentProfile({ data }) {
   const { user } = useUser();
-  const { openUserProfile } = useClerk();
+  const { signOut } = useClerk();
   const { state, dispatch, status } = useStudy();
   const catalog = buildCatalog(data);
   const prefs = state.preferences || {};
@@ -84,10 +84,9 @@ export default function StudentProfile({ data }) {
                 <div key={label} className="flex flex-col-reverse"><dt className="text-sm text-slate-600">{label}</dt><dd className="text-2xl font-black text-slate-950">{count}</dd></div>
               ))}
             </dl>
-            <button onClick={() => openUserProfile()} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 text-sm font-bold hover:bg-slate-50">
-              <UserRound size={16} /> Gérer mon compte
+            <button onClick={() => signOut({ redirectUrl: '/' })} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 text-sm font-bold hover:bg-slate-50">
+              Se déconnecter
             </button>
-            <p className="mt-3 text-xs leading-5 text-slate-500">Photo, nom, adresse e-mail et sécurité du compte.</p>
           </div>
         </section>
         <form onSubmit={save} className={card}>

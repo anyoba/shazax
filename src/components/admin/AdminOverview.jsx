@@ -1,3 +1,4 @@
+import { Flag } from 'lucide-react';
 import { ArrowUpRight, BookOpen, Building2, ChevronRight, Globe, Layers, Mail, Users } from 'lucide-react';
 
 const format = value => value == null ? '—' : Number(value).toLocaleString('fr-FR');
@@ -67,7 +68,8 @@ export default function AdminOverview({ stats, waitlist, tabs, onChange, failed 
           <h2 className="mb-3 text-lg font-bold">Accès rapide</h2>
           <div className="grid gap-2">
             {[
-              ['resources', 'Gérer les ressources', BookOpen],
+              ['reports', 'Traiter les signalements', Flag],
+      ['resources', 'Gérer les ressources', BookOpen],
               ['academic-structure', 'Organiser les modules', Layers],
               ['analytics-live', 'Suivre les visites', Globe],
               ['emails', 'Consulter les contacts', Mail],

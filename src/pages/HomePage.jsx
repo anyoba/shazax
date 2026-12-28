@@ -1180,7 +1180,7 @@ export default function HomePage() {
                   className="h-auto w-[clamp(3.75rem,11vw,5.75rem)] grayscale brightness-50 opacity-90" />
               </li>
               <li className="w-full max-w-[10.25rem]">
-                <img src="/med-home.webp" width="227" height="83" alt="Faculté de médecine"
+                <img src="/med-home.webp" width="227" height="83" alt="Université Hassan 1er"
                   className="block h-auto w-full -translate-y-[8%] grayscale brightness-50 opacity-85" />
               </li>
             </ul>

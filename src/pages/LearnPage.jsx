@@ -116,17 +116,6 @@ function Breadcrumbs({ items }) {
   );
 }
 
-function LearnFooter() {
-  const { user } = useUser();
-  const name = user?.firstName?.trim().split(/[\s_]+/)[0];
-  return <footer className="mx-auto w-full max-w-6xl px-5 pb-24">
-    <p className="border-t border-slate-200 pt-5 text-sm font-semibold text-slate-600">
-      {name ? 'Bonjour ' + name : 'Espace étudiant'}
-    </p>
-    <ReportIssue general />
-  </footer>;
-}
-
 function Header({ canGoBack }) {
   const navigate = useNavigate();
   const { user } = useUser();
@@ -807,24 +796,24 @@ export default function LearnPage({ resources }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen flex-col bg-[#f4f6fb]">
+      <div className="learn-page flex min-h-screen flex-col bg-[#f4f6fb] pb-16">
         <Header canGoBack={Boolean(institutionSlug)} />
         <main className="mx-auto w-full flex-1 max-w-6xl px-5 py-12">
           <LoadingState />
         </main>
-      <LearnFooter />
+      <ReportIssue general />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="flex min-h-screen flex-col bg-[#f4f6fb]">
+      <div className="learn-page flex min-h-screen flex-col bg-[#f4f6fb] pb-16">
         <Header canGoBack={Boolean(institutionSlug)} />
         <main className="mx-auto w-full flex-1 max-w-6xl px-5 py-12">
           <ErrorState message={error} onRetry={refetch} />
         </main>
-      <LearnFooter />
+      <ReportIssue general />
       </div>
     );
   }
@@ -907,12 +896,12 @@ export default function LearnPage({ resources }) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#f4f6fb]">
+    <div className="learn-page flex min-h-screen flex-col bg-[#f4f6fb] pb-16">
       <Header canGoBack={Boolean(institutionSlug)} />
       <main className="mx-auto w-full flex-1 max-w-6xl px-5 py-8">
         <StudentSpace>{content}</StudentSpace>
       </main>
-      <LearnFooter />
+      <ReportIssue general />
     </div>
   );
 }

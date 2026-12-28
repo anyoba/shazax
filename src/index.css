@@ -190,3 +190,31 @@ body {
     display: none;
   }
 }
+
+/* Learn controls spring back on release without shifting adjacent content. */
+@media (prefers-reduced-motion: no-preference) {
+  .learn-page :is(button:enabled, a[href], [role="button"], label.cursor-pointer):not([aria-disabled="true"]) {
+    --press-scale: .955;
+    touch-action: manipulation;
+    transition: scale 270ms cubic-bezier(.2, 1.7, .35, 1),
+                translate 180ms ease-out, color 160ms ease,
+                background-color 160ms ease, border-color 160ms ease,
+                box-shadow 180ms ease, transform 180ms ease, opacity 160ms ease;
+  }
+
+  .learn-page :is(button:enabled, a[href]):is(.w-full, .block, .group, .flex-1) {
+    --press-scale: .985;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .learn-page :is(button:enabled, a[href], [role="button"], label.cursor-pointer):not([aria-disabled="true"]):hover {
+      translate: 0 -1px;
+    }
+  }
+
+  .learn-page :is(button:enabled, a[href], [role="button"], label.cursor-pointer):not([aria-disabled="true"]):active {
+    scale: var(--press-scale);
+    translate: 0 0;
+    transition: scale 65ms ease-out, translate 65ms ease-out;
+  }
+}

@@ -17,6 +17,16 @@ async function syncUser(req, res) {
   const auth = await requireAuthenticatedUser(req);
   const body = await readJsonBody(req);
   const ref = getAdminDb().collection('users').doc(auth.userId);
+  // Presence pings must not read or rewrite the user's profile or navigation history.
+  if (body.heartbeat === true) {
+    try {
+      await ref.update({ lastSeenAt: FieldValue.serverTimestamp() });
+      return sendJson(res, 200, { success: true });
+    } catch (error) {
+      if (error.code !== 5 && error.code !== 'not-found') throw error;
+      // No document yet. Create it with the normal transaction below.
+    }
+  }
   const lastPath = String(body.lastPath || '').trim().slice(0, 300).split('?')[0];
   const payload = {
     id: auth.userId,

@@ -1,3 +1,4 @@
+import { cachePublicCatalog } from './publicCatalog.js';
 import { getAdminDb } from './firebaseAdmin.js';
 import { createFirestoreHttpError, sendJson } from './auth.js';
 import { ACADEMIC_STATUSES } from './serverConstants.js';
@@ -98,6 +99,7 @@ export async function getAcademicLearnTree(req, res) {
   const semesterIds = new Set(filteredSemesters.map((semester) => semester.id));
   const filteredModules = modules.filter((moduleItem) => semesterIds.has(moduleItem.semesterId));
 
+  cachePublicCatalog(res);
   sendJson(res, 200, {
     success: true,
     institutions,

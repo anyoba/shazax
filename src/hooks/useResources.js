@@ -52,7 +52,42 @@ function saveLocalResources(resources) {
   }
 }
 
-async function fetchResources(maxResults) {
+const publicKey = 'shyrmex:learn:resources:v1';
+const requests = new Map();
+
+function publicCopy(maxResults, allowExpired = false) {
+  try {
+    const copy = JSON.parse(localStorage.getItem(publicKey));
+    if (copy?.limit !== maxResults || !Array.isArray(copy.rows)) return null;
+    if (allowExpired || (Date.now() >= copy.time && Date.now() - copy.time < RESOURCE_CACHE_TTL_MS)) {
+      return copy.rows;
+    }
+  } catch { /* Local storage may be disabled. */ }
+  return null;
+}
+
+async function getLearnResources(maxResults, force) {
+  const copy = !force && publicCopy(maxResults);
+  if (copy) return copy;
+  if (requests.has(maxResults)) return requests.get(maxResults);
+  const request = (async () => {
+    const response = await fetch('/api/resources?view=learn&limit=' + maxResults, {
+      credentials: 'omit', cache: force ? 'reload' : 'default',
+    });
+    if (!response.ok) throw new Error('Catalogue temporairement indisponible.');
+    const { resources: rows } = await response.json();
+    if (!Array.isArray(rows)) throw new Error('Catalogue invalide.');
+    try {
+      localStorage.setItem(publicKey, JSON.stringify({ time: Date.now(), limit: maxResults, rows }));
+    } catch { /* A network response is still usable. */ }
+    return rows;
+  })().finally(() => requests.delete(maxResults));
+  requests.set(maxResults, request);
+  return request;
+}
+
+async function fetchResources(maxResults, includeArchived, force = false) {
+  if (!includeArchived) return getLearnResources(maxResults, force);
   if (resourcesCache && resourcesCacheExpiresAt > Date.now()) {
     return resourcesCache;
   }
@@ -88,8 +123,9 @@ export function useResources({
   includeArchived = false,
   maxResults = DEFAULT_RESOURCE_LIMIT,
 } = {}) {
+  const cachedRows = () => (!includeArchived && publicCopy(maxResults, true)) || readLocalResources();
   const [resources, setResources] = useState(() =>
-    filterResources(readLocalResources() || sampleResources, includeArchived),
+    filterResources(cachedRows() || sampleResources, includeArchived),
   );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -105,13 +141,13 @@ export function useResources({
     setError('');
 
     try {
-      const nextResources = await fetchResources(maxResults);
+      const nextResources = await fetchResources(maxResults, includeArchived, ignoreCache);
       setResources(filterResources(nextResources, includeArchived));
     } catch (loadError) {
       const message = getFirestoreErrorMessage(loadError);
       console.error('Failed to load resources', message);
       setError(message);
-      const cached = readLocalResources();
+      const cached = cachedRows();
       setResources(filterResources(cached || sampleResources, includeArchived));
     } finally {
       setLoading(false);
@@ -127,7 +163,7 @@ export function useResources({
       setError('');
 
       try {
-        const nextResources = await fetchResources(maxResults);
+        const nextResources = await fetchResources(maxResults, includeArchived);
         if (cancelled) return;
         setResources(filterResources(nextResources, includeArchived));
       } catch (loadError) {
@@ -135,7 +171,7 @@ export function useResources({
         const message = getFirestoreErrorMessage(loadError);
         console.error('Failed to load resources', message);
         setError(message);
-        const cached = readLocalResources();
+        const cached = cachedRows();
         setResources(filterResources(cached || sampleResources, includeArchived));
       } finally {
         if (!cancelled) setLoading(false);

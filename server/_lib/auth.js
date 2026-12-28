@@ -91,6 +91,9 @@ export function sendJson(res, statusCode, body) {
 }
 
 export function sendError(res, error, { requestId, stage } = {}) {
+  if (isFirestoreQuotaError(error)) {
+    error = new HttpError(503, 'Limite de la base de données atteinte. Réessaie plus tard.', 'FIRESTORE_QUOTA_EXCEEDED');
+  }
   const isKnownHttpError = error instanceof HttpError || Number.isInteger(error?.statusCode);
   const statusCode = isKnownHttpError ? error.statusCode : 500;
   const message = isKnownHttpError ? error.message : 'Internal server error.';

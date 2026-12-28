@@ -1,5 +1,5 @@
 import { updatePageMetadata } from './pageMetadata.js';
-import { Suspense, lazy, useEffect } from 'react';
+import { Suspense, lazy, useEffect, useRef } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { Analytics } from '@vercel/analytics/react'
 import { useAuth, useUser } from '@clerk/clerk-react';
@@ -133,6 +133,8 @@ export default function App() {
 }
 
 function UserSync() {
+  const lastVisit = useRef(null);
+  const quotaPause = useRef(null);
   const { user } = useUser();
   const { getToken } = useAuth();
   const location = useLocation();
@@ -143,21 +145,29 @@ function UserSync() {
     let pending = false;
     const sync = async (heartbeat = false) => {
       if (document.visibilityState !== 'visible' || pending) return;
+      const page = user.id + ':' + location.pathname;
+      if (quotaPause.current?.id === user.id && quotaPause.current.until > Date.now()) return;
+      if (lastVisit.current?.page === page && Date.now() - lastVisit.current.at < 20000) return;
       pending = true;
       try {
-        await syncCurrentUser(user, getToken, { heartbeat });
+        await syncCurrentUser(user, getToken, { heartbeat: heartbeat && lastVisit.current?.page === page });
+        lastVisit.current = { page, at: Date.now() };
       } catch (error) {
+        if (error?.code === 'FIRESTORE_QUOTA_EXCEEDED') {
+          quotaPause.current = { id: user.id, until: Date.now() + 300000 };
+        }
         console.error('Unable to sync Clerk user to Firestore', error?.message || error);
       } finally {
         pending = false;
       }
     };
-    sync();
-    const interval = window.setInterval(() => sync(true), 20000);
+    const first = window.setTimeout(sync, 80);
+    const interval = window.setInterval(() => sync(true), 60000);
     const onReturn = () => sync();
     document.addEventListener('visibilitychange', onReturn);
     window.addEventListener('focus', onReturn);
     return () => {
+      window.clearTimeout(first);
       window.clearInterval(interval);
       document.removeEventListener('visibilitychange', onReturn);
       window.removeEventListener('focus', onReturn);

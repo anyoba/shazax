@@ -1,3 +1,5 @@
+import { Flag } from 'lucide-react';
+import ReportQueue from '../components/admin/ReportQueue';
 import AdminOverview from '../components/admin/AdminOverview';
 import { getAuthHeaders, parseApiResponse } from '../services/apiClient.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -171,6 +173,7 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
           ['emails', 'Contacts', Mail],
         ] : []),
         ['users', 'Utilisateurs', Users],
+        ['reports', 'Signalements', Flag],
       );
     }
 
@@ -357,7 +360,7 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
         await loadAdminUsers({ showLoading: true });
       } else if (activeTab === 'resources' && canManageResources) {
         await refetchResources();
-      } else if (canViewPrivateFeeds && ['analytics-live', 'emails'].includes(activeTab)) {
+      } else if ((canViewAdminData && activeTab === 'reports') || (canViewPrivateFeeds && ['analytics-live', 'emails'].includes(activeTab))) {
         setRefreshCount(value => value + 1);
       }
     } catch (error) {
@@ -479,7 +482,9 @@ export default function AdminPage({ onAddResource, onDeleteResource, onRestoreRe
           }} />
       )}
 
-      {canViewPrivateFeeds && activeTab === 'analytics-live' ? (
+      {canViewAdminData && activeTab === 'reports' && <ReportQueue getToken={getToken} refreshCount={refreshCount} />}
+
+          {canViewPrivateFeeds && activeTab === 'analytics-live' ? (
           <div className="space-y-6">
             <h2 className="text-xl font-bold">Real-time Visitor Analytics</h2>
             <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/5">

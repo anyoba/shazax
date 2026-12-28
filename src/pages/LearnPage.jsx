@@ -1,3 +1,4 @@
+import ReportIssue from '../components/ReportIssue';
 import StudentProfile, { SemesterLink } from '../components/StudentProfile';
 import { UserRound } from 'lucide-react';
 import { SaveResource, StudentSpace, StudyDashboard, useStudy } from '../components/StudentSpace';
@@ -416,6 +417,7 @@ function ResourceRow({ resource, moduleItem, scope, completed, onToggle }) {
       </div>
       <div className="flex flex-wrap gap-2 sm:flex-shrink-0">
         <SaveResource moduleId={moduleItem.id} resource={resource} />
+        <ReportIssue resource={resource} moduleItem={moduleItem} />
         <a
           onClick={record}
           onAuxClick={event => { if (event.button === 1) record(); }}
@@ -702,6 +704,7 @@ function ModuleView({ institution, program, semester, moduleItem, resources }) {
             <p className="mt-2 text-sm text-slate-500">
               Coche chaque ressource terminée. Ta progression est liée à ton compte.
             </p>
+            <ReportIssue moduleItem={moduleItem} />
           </div>
           <div className="md:min-w-[245px]">
               <div className="mb-2 flex flex-wrap justify-between gap-2 text-xs font-bold text-slate-600" role="status">

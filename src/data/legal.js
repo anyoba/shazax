@@ -51,7 +51,8 @@ export const privacySections = [
     'Ces informations servent à la gestion du service et au suivi pédagogique. Elles ne constituent pas une liste publique des personnes en ligne.',
   ] },
   { title: 'Formulaires et notifications', items: [
-    'Si vous demandez des notifications, votre e-mail et la date de demande sont enregistrés dans Firestore ; votre e-mail est aussi transmis à Formspree. Les formulaires de contact transmettent les renseignements saisis.',
+    'Les signalements enregistrent le module, le fichier concerné, le motif et votre message. Des identifiants dérivés du compte limitent les doublons et les envois. Les administrateurs et propriétaires traitent ces demandes. Évitez toute donnée personnelle.',
+        'Si vous demandez des notifications, votre e-mail et la date de demande sont enregistrés dans Firestore ; votre e-mail est aussi transmis à Formspree. Les formulaires de contact transmettent les renseignements saisis.',
     'Les notifications sont facultatives et distinctes de la création du compte. Vous pouvez retirer votre demande via le contact indiqué, sans perdre l’accès gratuit au site.',
   ] },
   { title: 'Cookies, stockage et statistiques', items: [

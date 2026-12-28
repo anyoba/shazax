@@ -1083,7 +1083,7 @@ export default function HomePage() {
       </motion.header>
 
       <main className="relative z-10">
-        <section className="px-5 pb-12 pt-28 sm:px-6 md:pb-32 md:pt-36">
+        <section className="px-5 pb-7 pt-28 sm:px-6 md:pb-9 md:pt-36">
           <div className="container mx-auto max-w-6xl">
             <div className="grid items-center gap-10 md:gap-16 md:grid-cols-2">
               <motion.div
@@ -1168,6 +1168,22 @@ export default function HomePage() {
                 </svg>
               </motion.div>
             </div>
+
+            <ul aria-label="Institutions represented in the course library"
+              className="mx-auto mt-10 grid max-w-5xl grid-cols-3 items-center justify-items-center gap-3 sm:mt-14 sm:gap-8">
+              <li className="w-full max-w-[10rem] overflow-hidden">
+                <img src="/ensa-home.webp" width="600" height="145" alt="ENSA Kénitra"
+                  className="block h-auto w-[150%] max-w-none grayscale brightness-50 opacity-85" />
+              </li>
+              <li className="flex w-full justify-center">
+                <img src="/fst-home.webp" width="260" height="260" alt="FST Settat"
+                  className="h-auto w-[clamp(3.75rem,11vw,5.75rem)] grayscale brightness-50 opacity-90" />
+              </li>
+              <li className="w-full max-w-[10.25rem]">
+                <img src="/med-home.webp" width="227" height="83" alt="Université Hassan 1er"
+                  className="block h-auto w-full -translate-y-[8%] grayscale brightness-50 opacity-85" />
+              </li>
+            </ul>
           </div>
         </section>
 
